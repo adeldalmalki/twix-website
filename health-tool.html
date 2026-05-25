@@ -117,6 +117,16 @@ body.ar .tool-field select{background-position:18px calc(50% - 3px),24px calc(50
 .tool-field input:focus,.tool-field select:focus{outline:none;border-color:var(--gold);background:#100B07}
 body.ar .tool-field input,body.ar .tool-field select{font-family:var(--ar-ui)}
 
+/* ═══════ UNIT TOGGLE (shared-measurements card) ═══════ */
+.unit-toggle{display:inline-flex;border:1px solid var(--line-strong);margin-bottom:28px}
+.unit-btn{background:transparent;border:0;color:var(--ink-65);font-family:var(--ui);font-size:10.5px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;padding:11px 22px;cursor:pointer;transition:all .25s}
+body.ar .unit-btn{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px}
+.unit-btn + .unit-btn{border-left:1px solid var(--line-strong)}
+body.ar .unit-btn + .unit-btn{border-left:0;border-right:1px solid var(--line-strong)}
+.unit-btn:hover{color:var(--ink)}
+.unit-btn.active{background:var(--gold);color:var(--parchment)}
+.shared-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 24px}
+
 /* ═══════ BUTTON ═══════ */
 .btn-calc{display:inline-block;background:var(--gold);color:var(--parchment);font-family:var(--ui);font-size:11.5px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:15px 32px;border:none;cursor:pointer;transition:all .3s}
 body.ar .btn-calc{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
@@ -240,21 +250,46 @@ src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
 <!-- ═══════ TOOLS ═══════ -->
 <section class="tools-section container">
 
+  <!-- ═══ Shared Measurements (used by all tools) ═══ -->
+  <div class="tool-card rv" id="meas">
+    <div class="tool-card-label"><span data-lang="en">Your Measurements</span><span data-lang="ar">قياساتك</span></div>
+    <h2><span data-lang="en">Enter once · <em>used by all calculators</em></span><span data-lang="ar">أدخلها مرة واحدة · <em>تُستخدم في جميع الحاسبات</em></span></h2>
+    <p class="tool-card-sub"><span data-lang="en">Switch units to your preference.</span><span data-lang="ar">بدّل الوحدات حسب تفضيلك.</span></p>
+    <div class="unit-toggle" role="group">
+      <button type="button" class="unit-btn active" data-unit="metric" onclick="setUnit('metric')"><span data-lang="en">Metric (cm · kg)</span><span data-lang="ar">متري (سم · كغ)</span></button>
+      <button type="button" class="unit-btn" data-unit="imperial" onclick="setUnit('imperial')"><span data-lang="en">Imperial (ft · in · lbs)</span><span data-lang="ar">إمبراطوري (قدم · إنش · رطل)</span></button>
+    </div>
+    <div class="shared-form">
+      <!-- METRIC fields -->
+      <div class="tool-field shared-metric">
+        <label><span data-lang="en">Height (cm)</span><span data-lang="ar">الطول (سم)</span></label>
+        <input type="number" id="shared-h-cm" min="50" max="260" step="0.1" placeholder="170" inputmode="decimal">
+      </div>
+      <div class="tool-field shared-metric">
+        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
+        <input type="number" id="shared-w-kg" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
+      </div>
+      <!-- IMPERIAL fields (hidden by default) -->
+      <div class="tool-field shared-imperial" style="display:none">
+        <label><span data-lang="en">Height (ft)</span><span data-lang="ar">الطول (قدم)</span></label>
+        <input type="number" id="shared-h-ft" min="1" max="8" step="1" placeholder="5" inputmode="numeric">
+      </div>
+      <div class="tool-field shared-imperial" style="display:none">
+        <label><span data-lang="en">Height (in)</span><span data-lang="ar">الطول (إنش)</span></label>
+        <input type="number" id="shared-h-in" min="0" max="11" step="1" placeholder="7" inputmode="numeric">
+      </div>
+      <div class="tool-field shared-imperial" style="display:none">
+        <label><span data-lang="en">Weight (lbs)</span><span data-lang="ar">الوزن (رطل)</span></label>
+        <input type="number" id="shared-w-lbs" min="44" max="660" step="0.1" placeholder="155" inputmode="decimal">
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ Tool I — BMI ═══ -->
   <div class="tool-card rv" id="bmi">
     <div class="tool-card-label"><span data-lang="en">Tool I</span><span data-lang="ar">الأداة الأولى</span></div>
     <h2><span data-lang="en">Body Mass <em>Index (BMI)</em></span><span data-lang="ar">مؤشر <em>كتلة الجسم</em></span></h2>
-    <p class="tool-card-sub"><span data-lang="en">A simple ratio of weight to height squared.</span><span data-lang="ar">نسبة بسيطة بين الوزن والطول مربعاً.</span></p>
-    <div class="tool-form">
-      <div class="tool-field">
-        <label><span data-lang="en">Height (cm)</span><span data-lang="ar">الطول (سم)</span></label>
-        <input type="number" id="bmi-h" min="50" max="260" step="0.1" placeholder="170" inputmode="decimal">
-      </div>
-      <div class="tool-field">
-        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
-        <input type="number" id="bmi-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
-      </div>
-    </div>
+    <p class="tool-card-sub"><span data-lang="en">A simple ratio of weight to height squared. Uses your shared measurements above.</span><span data-lang="ar">نسبة بسيطة بين الوزن والطول مربعاً. يعتمد على قياساتك المشتركة أعلاه.</span></p>
     <button class="btn-calc" onclick="calcBMI()"><span data-lang="en">Calculate</span><span data-lang="ar">احسب</span></button>
     <div class="tool-error" id="bmi-err"></div>
     <div class="tool-result" id="bmi-res"></div>
@@ -264,7 +299,7 @@ src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
   <div class="tool-card rv" id="cal">
     <div class="tool-card-label"><span data-lang="en">Tool II</span><span data-lang="ar">الأداة الثانية</span></div>
     <h2><span data-lang="en">Daily <em>Calorie Needs</em></span><span data-lang="ar">احتياجك <em>اليومي من السعرات</em></span></h2>
-    <p class="tool-card-sub"><span data-lang="en">Mifflin–St Jeor BMR × activity factor.</span><span data-lang="ar">معادلة ميفلين–سانت جور لمعدل الأيض الأساسي مضروبة في معامل النشاط.</span></p>
+    <p class="tool-card-sub"><span data-lang="en">Mifflin–St Jeor BMR × activity factor. Uses your shared measurements above.</span><span data-lang="ar">معادلة ميفلين–سانت جور لمعدل الأيض الأساسي مضروبة في معامل النشاط. يعتمد على قياساتك المشتركة أعلاه.</span></p>
     <div class="tool-form cols-3">
       <div class="tool-field">
         <label><span data-lang="en">Age</span><span data-lang="ar">العمر</span></label>
@@ -287,14 +322,6 @@ src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
           <option value="1.9" data-en="Very Active" data-ar="نشط جداً">Very Active</option>
         </select>
       </div>
-      <div class="tool-field">
-        <label><span data-lang="en">Height (cm)</span><span data-lang="ar">الطول (سم)</span></label>
-        <input type="number" id="cal-h" min="50" max="260" step="0.1" placeholder="170" inputmode="decimal">
-      </div>
-      <div class="tool-field">
-        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
-        <input type="number" id="cal-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
-      </div>
     </div>
     <button class="btn-calc" onclick="calcCalories()"><span data-lang="en">Calculate</span><span data-lang="ar">احسب</span></button>
     <div class="tool-error" id="cal-err"></div>
@@ -305,12 +332,8 @@ src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
   <div class="tool-card rv" id="act">
     <div class="tool-card-label"><span data-lang="en">Tool III</span><span data-lang="ar">الأداة الثالثة</span></div>
     <h2><span data-lang="en">Activity <em>Calorie Estimator</em></span><span data-lang="ar">حاسبة <em>سعرات النشاط</em></span></h2>
-    <p class="tool-card-sub"><span data-lang="en">MET × 3.5 × kg ÷ 200 × minutes.</span><span data-lang="ar">معادل النشاط الأيضي (MET) × 3.5 × الوزن ÷ 200 × عدد الدقائق.</span></p>
-    <div class="tool-form cols-3">
-      <div class="tool-field">
-        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
-        <input type="number" id="act-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
-      </div>
+    <p class="tool-card-sub"><span data-lang="en">MET × 3.5 × kg ÷ 200 × minutes. Uses your shared weight above.</span><span data-lang="ar">معادل النشاط الأيضي (MET) × 3.5 × الوزن ÷ 200 × عدد الدقائق. يعتمد على وزنك المشترك أعلاه.</span></p>
+    <div class="tool-form">
       <div class="tool-field">
         <label><span data-lang="en">Activity</span><span data-lang="ar">نوع النشاط</span></label>
         <select id="act-type">
@@ -436,9 +459,49 @@ function showErr(id){
 }
 function clearErr(id){ document.getElementById(id+'-err').classList.remove('show'); }
 
+/* ═══════ UNIT TOGGLE + SHARED MEASUREMENTS ═══════ */
+let unit='metric';
+function setUnit(u){
+  if(u===unit) return;
+  unit=u;
+  document.querySelectorAll('.unit-btn').forEach(b=>b.classList.toggle('active', b.dataset.unit===u));
+  document.querySelectorAll('.shared-metric').forEach(el=>el.style.display = u==='metric' ? '' : 'none');
+  document.querySelectorAll('.shared-imperial').forEach(el=>el.style.display = u==='imperial' ? '' : 'none');
+  // Re-render any visible results so they reflect the new shared inputs (if user already filled them in the new unit)
+  ['bmi','cal','act'].forEach(id=>{
+    const res=document.getElementById(id+'-res');
+    if(res&&res.classList.contains('show')){
+      ({bmi:calcBMI,cal:calcCalories,act:calcActivity}[id])();
+    }
+  });
+}
+/* Returns shared height in cm, or null if missing/invalid */
+function getSharedH(){
+  if(unit==='metric'){
+    const v=parseFloat(document.getElementById('shared-h-cm').value);
+    return isNaN(v)?null:v;
+  } else {
+    const ft=parseFloat(document.getElementById('shared-h-ft').value);
+    const inVal=document.getElementById('shared-h-in').value;
+    const inches=inVal===''?0:parseFloat(inVal);
+    if(isNaN(ft)||isNaN(inches)) return null;
+    return (ft*12+inches)*2.54;
+  }
+}
+/* Returns shared weight in kg, or null if missing/invalid */
+function getSharedW(){
+  if(unit==='metric'){
+    const v=parseFloat(document.getElementById('shared-w-kg').value);
+    return isNaN(v)?null:v;
+  } else {
+    const v=parseFloat(document.getElementById('shared-w-lbs').value);
+    return isNaN(v)?null:v*0.453592;
+  }
+}
+
 /* ═══════ CALCULATOR I — BMI ═══════ */
 function calcBMI(){
-  const h=num('bmi-h'), w=num('bmi-w');
+  const h=getSharedH(), w=getSharedW();
   if(!inRange(h,50,260)||!inRange(w,20,300)){ showErr('bmi'); return; }
   clearErr('bmi');
   const m=h/100;
@@ -460,7 +523,7 @@ function calcCalories(){
   const age=num('cal-age');
   const sex=document.getElementById('cal-sex').value;
   const act=parseFloat(document.getElementById('cal-act').value);
-  const h=num('cal-h'), w=num('cal-w');
+  const h=getSharedH(), w=getSharedW();
   if(!inRange(age,1,120)||!inRange(h,50,260)||!inRange(w,20,300)||isNaN(act)){ showErr('cal'); return; }
   clearErr('cal');
   const bmr = sex==='male'
@@ -477,7 +540,7 @@ function calcCalories(){
 
 /* ═══════ CALCULATOR III — ACTIVITY CALORIE ESTIMATOR ═══════ */
 function calcActivity(){
-  const w=num('act-w');
+  const w=getSharedW();
   const met=parseFloat(document.getElementById('act-type').value);
   const dur=num('act-dur');
   if(!inRange(w,20,300)||!inRange(dur,1,720)||isNaN(met)){ showErr('act'); return; }
