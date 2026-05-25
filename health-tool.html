@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Tools — Twix Digital Gateway</title>
+<meta name="description" content="Three free, instant health calculators — BMI, daily calorie needs, and activity calorie burn. No signup, no data saved. By Twix Digital Gateway Ltd, a UAE-registered niche concierge medical services company.">
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/twix_favicon_T_32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/twix_favicon_T_192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/twix_favicon_T_180.png">
+
+<meta property="og:title" content="Health Tools — Twix Digital Gateway">
+<meta property="og:description" content="Three free health calculators — BMI, daily calories, activity burn. No signup, no data saved.">
+<meta property="og:image" content="https://twixdigital.com/og-image.png">
+<meta property="og:url" content="https://twixdigital.com/health-tool.html">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Amiri:wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#F5F1E8;
+  --ink-65:rgba(245,241,232,0.82);
+  --ink-55:rgba(245,241,232,0.62);
+  --ink-45:rgba(245,241,232,0.44);
+  --ink-30:rgba(245,241,232,0.26);
+  --parchment:#14100A;
+  --surface:#1B1710;
+  --surface-2:#221D14;
+  --gold:#D4AF37;
+  --gold-deep:#B8962C;
+  --gold-high:#E8C75A;
+  --gold-soft:rgba(212,175,55,0.12);
+  --gold-line:rgba(212,175,55,0.32);
+  --line:rgba(245,241,232,0.10);
+  --line-strong:rgba(245,241,232,0.22);
+  --warn:#E8A37B;
+  --display:'Cormorant Garamond',Didot,Georgia,serif;
+  --ui:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --ar-display:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+  --ar-ui:'Tajawal',-apple-system,sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--ui);background:var(--parchment);color:var(--ink);line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"kern" 1,"liga" 1,"dlig" 1}
+body.ar{font-family:var(--ar-ui);direction:rtl;text-align:right}
+body.ar h1,body.ar h2,body.ar h3{font-family:var(--ar-display)}
+
+.container{max-width:1220px;margin:0 auto;padding:0 32px}
+
+/* ═══════ NAV ═══════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 0;background:rgba(20,16,10,0.82);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:all .35s var(--ease)}
+nav.scrolled{padding:14px 0;background:rgba(20,16,10,0.96);border-bottom-color:var(--line)}
+nav .container{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:baseline;gap:14px;text-decoration:none;color:var(--ink)}
+.logo-word{font-family:var(--display);font-size:22px;font-weight:400;letter-spacing:7px;margin-right:-7px;line-height:1}
+.logo-dot{color:var(--gold);font-size:12px;line-height:1}
+.logo-tag{font-family:var(--display);font-size:11px;font-weight:400;letter-spacing:4px;color:var(--gold);line-height:1}
+.nav-right{display:flex;align-items:center;gap:28px}
+.nav-link{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-65);text-decoration:none;transition:color .25s}
+.nav-link:hover{color:var(--ink)}
+body.ar .nav-link{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px}
+.lang-btn{background:transparent;border:1px solid var(--line-strong);color:var(--ink);padding:9px 18px;font-family:var(--ar-ui);font-size:12px;font-weight:500;cursor:pointer;transition:all .25s}
+.lang-btn:hover{background:var(--gold);color:var(--parchment);border-color:var(--gold)}
+
+/* ═══════ HEADER ═══════ */
+.tool-header{padding:160px 0 70px;text-align:center}
+.tool-header .eyebrow{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:4.5px;color:var(--gold);text-transform:uppercase;display:inline-flex;align-items:center;gap:16px;margin-bottom:24px}
+.tool-header .eyebrow::before,.tool-header .eyebrow::after{content:'';width:32px;height:1px;background:var(--gold);opacity:.55}
+body.ar .tool-header .eyebrow{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:13px}
+.tool-header h1{font-family:var(--display);font-size:clamp(34px,4.6vw,58px);font-weight:300;letter-spacing:-1px;line-height:1.12;margin-bottom:18px;color:var(--ink);max-width:880px;margin-left:auto;margin-right:auto}
+body.ar .tool-header h1{font-family:var(--ar-display);font-weight:400;letter-spacing:0;line-height:1.3}
+.tool-header h1 em{font-style:italic;color:var(--gold);font-weight:400}
+
+/* ═══════ TOOL CARDS ═══════ */
+.tools-section{padding:20px 0 40px}
+.tool-card{background:var(--surface);border:1px solid var(--line);padding:48px 44px;margin-bottom:32px;position:relative;transition:border-color .5s var(--ease)}
+.tool-card::before{content:'';position:absolute;top:0;left:0;width:40px;height:1px;background:var(--gold);transition:width .6s var(--ease)}
+.tool-card:hover{border-color:var(--gold-line)}
+.tool-card:hover::before{width:140px}
+.tool-card-label{font-family:var(--ui);font-size:10px;letter-spacing:3.5px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;font-weight:500}
+body.ar .tool-card-label{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:12px}
+.tool-card h2{font-family:var(--display);font-size:30px;font-weight:400;color:var(--ink);letter-spacing:-0.4px;line-height:1.2;margin-bottom:6px}
+body.ar .tool-card h2{font-family:var(--ar-display);font-weight:700;letter-spacing:0;line-height:1.3}
+.tool-card h2 em{font-style:italic;color:var(--gold)}
+.tool-card-sub{font-family:var(--display);font-style:italic;font-size:15px;color:var(--ink-55);margin-bottom:30px;font-weight:400}
+body.ar .tool-card-sub{font-family:var(--ar-ui);font-style:normal;font-size:13.5px;line-height:1.9}
+
+/* ═══════ FORM ═══════ */
+.tool-form{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;margin-bottom:26px}
+.tool-form.cols-3{grid-template-columns:repeat(3,1fr)}
+.tool-field{display:flex;flex-direction:column;gap:8px}
+.tool-field label{font-family:var(--ui);font-size:10.5px;letter-spacing:2.5px;color:var(--ink-55);text-transform:uppercase;font-weight:500}
+body.ar .tool-field label{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px;color:var(--ink-65)}
+.tool-field input,.tool-field select{
+  background:#0A0705;
+  border:1px solid var(--line-strong);
+  color:var(--ink);
+  padding:13px 14px;
+  font-family:var(--ui);
+  font-size:15px;
+  width:100%;
+  transition:border-color .25s,background .25s;
+  appearance:none;
+  -webkit-appearance:none;
+  border-radius:0;
+}
+.tool-field input::placeholder{color:var(--ink-30)}
+.tool-field select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) calc(50% - 3px),calc(100% - 12px) calc(50% - 3px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:36px;cursor:pointer}
+body.ar .tool-field select{background-position:18px calc(50% - 3px),24px calc(50% - 3px);padding-right:14px;padding-left:36px}
+.tool-field input:focus,.tool-field select:focus{outline:none;border-color:var(--gold);background:#100B07}
+body.ar .tool-field input,body.ar .tool-field select{font-family:var(--ar-ui)}
+
+/* ═══════ BUTTON ═══════ */
+.btn-calc{display:inline-block;background:var(--gold);color:var(--parchment);font-family:var(--ui);font-size:11.5px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:15px 32px;border:none;cursor:pointer;transition:all .3s}
+body.ar .btn-calc{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
+.btn-calc:hover{background:var(--gold-deep);color:var(--ink)}
+
+/* ═══════ RESULT ═══════ */
+.tool-result{margin-top:26px;padding:24px 28px;background:rgba(212,175,55,0.06);border-left:3px solid var(--gold);display:none}
+body.ar .tool-result{border-left:0;border-right:3px solid var(--gold)}
+.tool-result.show{display:block}
+.tool-result-val{font-family:var(--display);font-size:38px;color:var(--gold-high);font-weight:400;line-height:1.1;margin-bottom:8px;font-style:italic;letter-spacing:-0.4px}
+body.ar .tool-result-val{font-family:var(--ar-display);font-style:normal;font-weight:700}
+.tool-result-unit{font-size:18px;color:var(--ink-65);font-style:normal;letter-spacing:0;margin-left:6px}
+body.ar .tool-result-unit{margin-left:0;margin-right:6px;font-family:var(--ar-ui)}
+.tool-result-meta{font-family:var(--ui);font-size:13px;color:var(--ink-65);letter-spacing:.3px;line-height:1.7}
+body.ar .tool-result-meta{font-family:var(--ar-ui);font-size:13.5px}
+.tool-result-meta strong{color:var(--ink);font-weight:500}
+
+/* ═══════ ERROR ═══════ */
+.tool-error{margin-top:16px;color:var(--warn);font-family:var(--ui);font-size:12.5px;letter-spacing:.3px;display:none}
+body.ar .tool-error{font-family:var(--ar-ui);font-size:13.5px}
+.tool-error.show{display:block}
+
+/* ═══════ DISCLAIMER ═══════ */
+.disclaimer-block{padding:40px 0 30px}
+.disclaimer{max-width:880px;margin:0 auto;padding:28px 36px;border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);background:rgba(212,175,55,0.03);font-family:var(--display);font-style:italic;font-size:14.5px;color:var(--ink-55);text-align:center;line-height:1.75}
+body.ar .disclaimer{font-family:var(--ar-ui);font-style:normal;font-size:13.5px;line-height:1.9}
+
+/* ═══════ RETURN CTA ═══════ */
+.return-cta{padding:100px 0 80px;text-align:center;border-top:1px solid var(--line)}
+.return-cta .eyebrow{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:4.5px;color:var(--gold);text-transform:uppercase;margin-bottom:22px;display:inline-flex;align-items:center;gap:16px}
+.return-cta .eyebrow::before,.return-cta .eyebrow::after{content:'';width:32px;height:1px;background:var(--gold);opacity:.55}
+body.ar .return-cta .eyebrow{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:13px}
+.return-cta h2{font-family:var(--display);font-size:clamp(28px,3.6vw,40px);font-weight:300;color:var(--ink);letter-spacing:-0.4px;line-height:1.18;margin-bottom:14px;max-width:680px;margin-left:auto;margin-right:auto}
+body.ar .return-cta h2{font-family:var(--ar-display);font-weight:400;letter-spacing:0;line-height:1.35}
+.return-cta h2 em{font-style:italic;color:var(--gold)}
+.return-cta p{font-family:var(--display);font-size:17px;font-style:italic;color:var(--ink-55);max-width:520px;margin:0 auto 32px;line-height:1.6;font-weight:400}
+body.ar .return-cta p{font-family:var(--ar-ui);font-style:normal;font-size:14.5px;line-height:1.9}
+.btn-gold{display:inline-block;background:var(--gold);color:var(--parchment);font-family:var(--ui);font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:18px 36px;text-decoration:none;transition:all .3s;border:none}
+body.ar .btn-gold{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:14px}
+.btn-gold:hover{background:var(--gold-deep);color:var(--ink)}
+
+/* ═══════ FOOTER ═══════ */
+footer{background:#0A0705;color:var(--ink-65);padding:80px 0 36px;border-top:1px solid var(--gold-line);position:relative}
+footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:80px;height:1px;background:var(--gold)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:32px}
+.footer-brand{display:flex;flex-direction:column;gap:8px}
+.f-twix{font-family:var(--display);font-size:26px;font-weight:300;letter-spacing:9px;margin-right:-9px;color:var(--ink);line-height:1}
+.f-tag{font-family:var(--display);font-size:10px;letter-spacing:4px;color:var(--gold)}
+.f-acronym{font-family:var(--display);font-style:italic;font-size:11px;color:var(--ink-65);letter-spacing:2.5px;text-transform:uppercase}
+.f-acronym em{color:var(--gold-high);font-style:italic;font-weight:500}
+body.ar .f-acronym{font-family:var(--ar-ui);font-style:normal;letter-spacing:0;text-transform:none;font-size:12px}
+.footer-meta{font-family:var(--ui);font-size:11px;color:var(--ink-45);letter-spacing:1px;text-align:right}
+body.ar .footer-meta{font-family:var(--ar-ui);letter-spacing:0;font-size:12px}
+
+/* ═══════ REVEAL ═══════ */
+.rv{opacity:0;transform:translateY(32px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.vis{opacity:1;transform:translateY(0)}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:820px){
+  .container{padding:0 20px}
+  .tool-header{padding:120px 0 50px}
+  .tool-card{padding:32px 22px}
+  .tool-form,.tool-form.cols-3{grid-template-columns:1fr}
+  .nav-link{display:none}
+  .nav-right{gap:14px}
+  .footer-inner{flex-direction:column;text-align:center}
+  .footer-meta{text-align:center}
+  .tool-result-val{font-size:32px}
+  .disclaimer{padding:24px 22px;font-size:13.5px}
+}
+</style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '985409237789459');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+  <div class="container">
+    <a href="/" class="logo">
+      <span class="logo-word">TWIX</span>
+      <span class="logo-dot">·</span>
+      <span class="logo-tag">DIGITAL GATEWAY</span>
+    </a>
+    <div class="nav-right">
+      <a href="/" class="nav-link"><span data-lang="en">Home</span><span data-lang="ar">الرئيسية</span></a>
+      <a href="/#health" class="nav-link"><span data-lang="en">Health</span><span data-lang="ar">صحة</span></a>
+      <a href="/#shefa" class="nav-link"><span data-lang="en">Shefa360</span><span data-lang="ar">شفاء360</span></a>
+      <a href="/#contact" class="nav-link"><span data-lang="en">Correspondence</span><span data-lang="ar">المراسلات</span></a>
+      <a href="/the-mark.html" class="nav-link"><span data-lang="en">The Mark</span><span data-lang="ar">الشعار</span></a>
+      <button class="lang-btn" onclick="toggleLang()"><span>العربية</span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════ HEADER ═══════ -->
+<header class="tool-header">
+  <div class="container">
+    <div class="eyebrow"><span data-lang="en">Free Health Tools</span><span data-lang="ar">أدوات صحية مجانية</span></div>
+    <h1><span data-lang="en">Quick wellness estimates — <em>free, instant, no signup.</em></span><span data-lang="ar">تقديرات صحية سريعة — <em>مجانية، فورية، بدون تسجيل.</em></span></h1>
+  </div>
+</header>
+
+<!-- ═══════ TOOLS ═══════ -->
+<section class="tools-section container">
+
+  <!-- ═══ Tool I — BMI ═══ -->
+  <div class="tool-card rv" id="bmi">
+    <div class="tool-card-label"><span data-lang="en">Tool I</span><span data-lang="ar">الأداة الأولى</span></div>
+    <h2><span data-lang="en">Body Mass <em>Index (BMI)</em></span><span data-lang="ar">مؤشر <em>كتلة الجسم</em></span></h2>
+    <p class="tool-card-sub"><span data-lang="en">A simple ratio of weight to height squared.</span><span data-lang="ar">نسبة بسيطة بين الوزن والطول مربعاً.</span></p>
+    <div class="tool-form">
+      <div class="tool-field">
+        <label><span data-lang="en">Height (cm)</span><span data-lang="ar">الطول (سم)</span></label>
+        <input type="number" id="bmi-h" min="50" max="260" step="0.1" placeholder="170" inputmode="decimal">
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
+        <input type="number" id="bmi-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calcBMI()"><span data-lang="en">Calculate</span><span data-lang="ar">احسب</span></button>
+    <div class="tool-error" id="bmi-err"></div>
+    <div class="tool-result" id="bmi-res"></div>
+  </div>
+
+  <!-- ═══ Tool II — Daily Calorie Needs ═══ -->
+  <div class="tool-card rv" id="cal">
+    <div class="tool-card-label"><span data-lang="en">Tool II</span><span data-lang="ar">الأداة الثانية</span></div>
+    <h2><span data-lang="en">Daily <em>Calorie Needs</em></span><span data-lang="ar">احتياجك <em>اليومي من السعرات</em></span></h2>
+    <p class="tool-card-sub"><span data-lang="en">Mifflin–St Jeor BMR × activity factor.</span><span data-lang="ar">معادلة ميفلين–سانت جور لمعدل الأيض الأساسي مضروبة في معامل النشاط.</span></p>
+    <div class="tool-form cols-3">
+      <div class="tool-field">
+        <label><span data-lang="en">Age</span><span data-lang="ar">العمر</span></label>
+        <input type="number" id="cal-age" min="1" max="120" step="1" placeholder="35" inputmode="numeric">
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Sex</span><span data-lang="ar">الجنس</span></label>
+        <select id="cal-sex">
+          <option value="male" data-en="Male" data-ar="ذكر">Male</option>
+          <option value="female" data-en="Female" data-ar="أنثى">Female</option>
+        </select>
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Activity Level</span><span data-lang="ar">مستوى النشاط</span></label>
+        <select id="cal-act">
+          <option value="1.2" data-en="Sedentary" data-ar="خامل">Sedentary</option>
+          <option value="1.375" data-en="Light" data-ar="خفيف">Light</option>
+          <option value="1.55" data-en="Moderate" data-ar="معتدل" selected>Moderate</option>
+          <option value="1.725" data-en="Active" data-ar="نشط">Active</option>
+          <option value="1.9" data-en="Very Active" data-ar="نشط جداً">Very Active</option>
+        </select>
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Height (cm)</span><span data-lang="ar">الطول (سم)</span></label>
+        <input type="number" id="cal-h" min="50" max="260" step="0.1" placeholder="170" inputmode="decimal">
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
+        <input type="number" id="cal-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calcCalories()"><span data-lang="en">Calculate</span><span data-lang="ar">احسب</span></button>
+    <div class="tool-error" id="cal-err"></div>
+    <div class="tool-result" id="cal-res"></div>
+  </div>
+
+  <!-- ═══ Tool III — Activity Calorie Estimator ═══ -->
+  <div class="tool-card rv" id="act">
+    <div class="tool-card-label"><span data-lang="en">Tool III</span><span data-lang="ar">الأداة الثالثة</span></div>
+    <h2><span data-lang="en">Activity <em>Calorie Estimator</em></span><span data-lang="ar">حاسبة <em>سعرات النشاط</em></span></h2>
+    <p class="tool-card-sub"><span data-lang="en">MET × 3.5 × kg ÷ 200 × minutes.</span><span data-lang="ar">معادل النشاط الأيضي (MET) × 3.5 × الوزن ÷ 200 × عدد الدقائق.</span></p>
+    <div class="tool-form cols-3">
+      <div class="tool-field">
+        <label><span data-lang="en">Weight (kg)</span><span data-lang="ar">الوزن (كغ)</span></label>
+        <input type="number" id="act-w" min="20" max="300" step="0.1" placeholder="70" inputmode="decimal">
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Activity</span><span data-lang="ar">نوع النشاط</span></label>
+        <select id="act-type">
+          <option value="3.5" data-en="Walking" data-ar="مشي">Walking</option>
+          <option value="9.8" data-en="Running" data-ar="جري">Running</option>
+          <option value="7.5" data-en="Cycling" data-ar="دراجة">Cycling</option>
+          <option value="7.0" data-en="Swimming" data-ar="سباحة">Swimming</option>
+          <option value="5.0" data-en="Gym Workout" data-ar="تمرين رياضي">Gym Workout</option>
+        </select>
+      </div>
+      <div class="tool-field">
+        <label><span data-lang="en">Duration (min)</span><span data-lang="ar">المدة (دقيقة)</span></label>
+        <input type="number" id="act-dur" min="1" max="720" step="1" placeholder="30" inputmode="numeric">
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calcActivity()"><span data-lang="en">Calculate</span><span data-lang="ar">احسب</span></button>
+    <div class="tool-error" id="act-err"></div>
+    <div class="tool-result" id="act-res"></div>
+  </div>
+
+</section>
+
+<!-- ═══════ DISCLAIMER ═══════ -->
+<section class="disclaimer-block container">
+  <div class="disclaimer rv">
+    <span data-lang="en">These tools provide general wellness estimates only and are not a substitute for professional medical advice.</span><span data-lang="ar">توفّر هذه الأدوات تقديرات صحية عامة فقط، وليست بديلاً عن الاستشارة الطبية المتخصصة.</span>
+  </div>
+</section>
+
+<!-- ═══════ RETURN CTA ═══════ -->
+<section class="return-cta">
+  <div class="container">
+    <div class="eyebrow"><span data-lang="en">Now you've measured</span><span data-lang="ar">والآن قد قِسْت</span></div>
+    <h2><span data-lang="en">A number is only as useful <em>as the hand that reads it.</em></span><span data-lang="ar">الرقم نافعٌ بقدر <em>اليد التي تقرؤه.</em></span></h2>
+    <p><span data-lang="en">You've seen the estimates. Now return to the house.</span><span data-lang="ar">رأيتَ التقديرات. والآن عد إلى البيت.</span></p>
+    <a href="/" class="btn-gold"><span data-lang="en">Return to the house</span><span data-lang="ar">العودة إلى البيت</span></a>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="f-twix">TWIX</div>
+        <div class="f-tag">DIGITAL GATEWAY</div>
+        <div class="f-acronym" data-lang="en"><em>T</em>ailored · <em>W</em>ellness · <em>I</em>ntelligent · e<em>X</em>perience</div>
+        <div class="f-acronym" data-lang="ar" style="display:none">عافية مفصّلة · تجربة ذكية</div>
+      </div>
+      <div class="footer-meta">
+        <div>© 2026 Twix Digital Gateway Ltd</div>
+        <div><span data-lang="en">Innovation City · Ras Al Khaimah · UAE</span><span data-lang="ar">مدينة الابتكار · رأس الخيمة · الإمارات</span></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════ LANG TOGGLE ═══════ */
+let lang='en';
+function toggleLang(){
+  lang=lang==='en'?'ar':'en';
+  document.body.classList.toggle('ar',lang==='ar');
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.documentElement.lang=lang;
+  document.querySelector('.lang-btn span').textContent=lang==='en'?'العربية':'English';
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.style.display=el.getAttribute('data-lang')===lang?'':'none';
+  });
+  // Re-translate <option> labels (they have data-en / data-ar)
+  document.querySelectorAll('select option').forEach(opt=>{
+    const v=opt.getAttribute('data-'+lang);
+    if(v) opt.textContent=v;
+  });
+  // Re-render any already-shown calculator result/error so its text reflects the new language
+  ['bmi','cal','act'].forEach(id=>{
+    const res=document.getElementById(id+'-res');
+    const err=document.getElementById(id+'-err');
+    if((res&&res.classList.contains('show'))||(err&&err.classList.contains('show'))){
+      ({bmi:calcBMI,cal:calcCalories,act:calcActivity}[id])();
+    }
+  });
+}
+document.querySelectorAll('[data-lang="ar"]').forEach(el=>el.style.display='none');
+
+/* ═══════ NAV SCROLL ═══════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+/* ═══════ SCROLL REVEAL ═══════ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});
+},{threshold:.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ═══════ DICTIONARY FOR DYNAMIC OUTPUT ═══════ */
+const T={
+  bmi_underweight:{en:'Underweight',                 ar:'نقص الوزن'},
+  bmi_normal:     {en:'Normal',                      ar:'وزن طبيعي'},
+  bmi_overweight: {en:'Overweight',                  ar:'زيادة الوزن'},
+  bmi_obese:      {en:'Obese',                       ar:'سمنة'},
+  bmi_cat_label:  {en:'Category',                    ar:'الفئة'},
+  cal_label:      {en:'Estimated daily intake',      ar:'الاحتياج اليومي التقديري'},
+  cal_unit:       {en:'kcal / day',                  ar:'سعرة / يوم'},
+  cal_meta:       {en:'Based on Mifflin–St Jeor BMR × activity factor.', ar:'بناءً على معادلة ميفلين–سانت جور × معامل النشاط.'},
+  act_label:      {en:'Estimated calories burned',   ar:'السعرات المحروقة التقديرية'},
+  act_unit:       {en:'kcal',                        ar:'سعرة'},
+  act_meta:       {en:'Standard MET-based estimate for the duration entered.', ar:'تقدير قياسي مبني على MET للمدة المُدخلة.'},
+  err_invalid:    {en:'Please enter valid numbers within reasonable ranges.', ar:'يرجى إدخال أرقام صحيحة ضمن نطاقات معقولة.'}
+};
+function tr(k){ return T[k][lang]; }
+function fmt(n){ return n.toLocaleString(lang==='ar'?'ar-EG':'en-US'); }
+
+/* ═══════ VALIDATION HELPERS ═══════ */
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; }
+function inRange(v,lo,hi){ return v!==null && v>=lo && v<=hi; }
+function showErr(id){
+  const e=document.getElementById(id+'-err');
+  e.textContent=tr('err_invalid');
+  e.classList.add('show');
+  document.getElementById(id+'-res').classList.remove('show');
+}
+function clearErr(id){ document.getElementById(id+'-err').classList.remove('show'); }
+
+/* ═══════ CALCULATOR I — BMI ═══════ */
+function calcBMI(){
+  const h=num('bmi-h'), w=num('bmi-w');
+  if(!inRange(h,50,260)||!inRange(w,20,300)){ showErr('bmi'); return; }
+  clearErr('bmi');
+  const m=h/100;
+  const bmi=w/(m*m);
+  let key;
+  if(bmi<18.5) key='bmi_underweight';
+  else if(bmi<25) key='bmi_normal';
+  else if(bmi<30) key='bmi_overweight';
+  else key='bmi_obese';
+  const res=document.getElementById('bmi-res');
+  res.innerHTML=
+    '<div class="tool-result-val">'+bmi.toFixed(1)+'</div>'+
+    '<div class="tool-result-meta"><strong>'+tr('bmi_cat_label')+':</strong> '+tr(key)+'</div>';
+  res.classList.add('show');
+}
+
+/* ═══════ CALCULATOR II — DAILY CALORIE NEEDS ═══════ */
+function calcCalories(){
+  const age=num('cal-age');
+  const sex=document.getElementById('cal-sex').value;
+  const act=parseFloat(document.getElementById('cal-act').value);
+  const h=num('cal-h'), w=num('cal-w');
+  if(!inRange(age,1,120)||!inRange(h,50,260)||!inRange(w,20,300)||isNaN(act)){ showErr('cal'); return; }
+  clearErr('cal');
+  const bmr = sex==='male'
+    ? (10*w + 6.25*h - 5*age + 5)
+    : (10*w + 6.25*h - 5*age - 161);
+  const cals=bmr*act;
+  const rounded=Math.round(cals/10)*10;
+  const res=document.getElementById('cal-res');
+  res.innerHTML=
+    '<div class="tool-result-val">'+fmt(rounded)+' <span class="tool-result-unit">'+tr('cal_unit')+'</span></div>'+
+    '<div class="tool-result-meta"><strong>'+tr('cal_label')+'.</strong> '+tr('cal_meta')+'</div>';
+  res.classList.add('show');
+}
+
+/* ═══════ CALCULATOR III — ACTIVITY CALORIE ESTIMATOR ═══════ */
+function calcActivity(){
+  const w=num('act-w');
+  const met=parseFloat(document.getElementById('act-type').value);
+  const dur=num('act-dur');
+  if(!inRange(w,20,300)||!inRange(dur,1,720)||isNaN(met)){ showErr('act'); return; }
+  clearErr('act');
+  const cals=met*3.5*w/200*dur;
+  const rounded=Math.round(cals);
+  const res=document.getElementById('act-res');
+  res.innerHTML=
+    '<div class="tool-result-val">'+fmt(rounded)+' <span class="tool-result-unit">'+tr('act_unit')+'</span></div>'+
+    '<div class="tool-result-meta"><strong>'+tr('act_label')+'.</strong> '+tr('act_meta')+'</div>';
+  res.classList.add('show');
+}
+</script>
+</body>
+</html>
