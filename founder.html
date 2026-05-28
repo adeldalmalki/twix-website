@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Adel Almalki — Founder · Twix Digital Gateway</title>
+<meta name="description" content="Dr. Adel Almalki — Saudi Board family medicine consultant with subspecialty focus in diabetes and obesity medicine. Founder of Twix Digital Gateway, building software for clinics.">
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/twix_favicon_T_32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/twix_favicon_T_192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/twix_favicon_T_180.png">
+
+<meta property="og:title" content="Dr. Adel Almalki — Founder · Twix Digital Gateway">
+<meta property="og:description" content="A practising physician who got tired of watching good care fall through the cracks — and started building.">
+<meta property="og:image" content="https://twixdigital.com/og-image.png">
+<meta property="og:url" content="https://twixdigital.com/founder.html">
+<meta property="og:type" content="profile">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Amiri:wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#F5F1E8;
+  --ink-65:rgba(245,241,232,0.82);
+  --ink-55:rgba(245,241,232,0.62);
+  --ink-45:rgba(245,241,232,0.44);
+  --ink-30:rgba(245,241,232,0.26);
+  --parchment:#14100A;
+  --surface:#1B1710;
+  --surface-2:#221D14;
+  --gold:#D4AF37;
+  --gold-deep:#B8962C;
+  --gold-high:#E8C75A;
+  --gold-soft:rgba(212,175,55,0.12);
+  --gold-line:rgba(212,175,55,0.32);
+  --line:rgba(245,241,232,0.10);
+  --line-strong:rgba(245,241,232,0.22);
+  --display:'Cormorant Garamond',Didot,Georgia,serif;
+  --ui:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --ar-display:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+  --ar-ui:'Tajawal',-apple-system,sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--ui);background:var(--parchment);color:var(--ink);line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"kern" 1,"liga" 1,"dlig" 1}
+body.ar{font-family:var(--ar-ui);direction:rtl;text-align:right}
+body.ar h1,body.ar h2,body.ar h3{font-family:var(--ar-display)}
+
+.container{max-width:1220px;margin:0 auto;padding:0 32px}
+
+/* ═══════ NAV ═══════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 0;background:rgba(20,16,10,0.82);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:all .35s var(--ease)}
+nav.scrolled{padding:14px 0;background:rgba(20,16,10,0.96);border-bottom-color:var(--line)}
+nav .container{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:baseline;gap:14px;text-decoration:none;color:var(--ink)}
+.logo-word{font-family:var(--display);font-size:22px;font-weight:400;letter-spacing:7px;margin-right:-7px;line-height:1}
+.logo-dot{color:var(--gold);font-size:12px;line-height:1}
+.logo-tag{font-family:var(--display);font-size:11px;font-weight:400;letter-spacing:4px;color:var(--gold);line-height:1}
+.nav-right{display:flex;align-items:center;gap:28px}
+.nav-link{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-65);text-decoration:none;transition:color .25s}
+.nav-link:hover{color:var(--ink)}
+body.ar .nav-link{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:13px}
+.lang-btn{background:transparent;border:1px solid var(--line-strong);color:var(--ink);padding:9px 18px;font-family:var(--ar-ui);font-size:12px;font-weight:500;cursor:pointer;transition:all .25s}
+.lang-btn:hover{background:var(--gold);color:var(--parchment);border-color:var(--gold)}
+
+/* ═══════ HEADER ═══════ */
+.founder-header{padding:160px 0 70px;text-align:center}
+.founder-header .eyebrow{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:4.5px;color:var(--gold);text-transform:uppercase;display:inline-flex;align-items:center;gap:16px;margin-bottom:26px}
+.founder-header .eyebrow::before,.founder-header .eyebrow::after{content:'';width:32px;height:1px;background:var(--gold);opacity:.55}
+body.ar .founder-header .eyebrow{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:13px}
+.founder-header h1{font-family:var(--display);font-size:clamp(40px,5.2vw,66px);font-weight:300;letter-spacing:-1.2px;line-height:1.08;margin-bottom:24px;color:var(--ink);font-style:italic}
+body.ar .founder-header h1{font-family:var(--ar-display);font-weight:400;font-style:normal;letter-spacing:0;line-height:1.3}
+.founder-header .dek{font-family:var(--display);font-size:20px;font-style:italic;color:var(--ink-55);font-weight:400;max-width:720px;margin:0 auto;line-height:1.65}
+body.ar .founder-header .dek{font-family:var(--ar-ui);font-style:normal;font-size:15.5px;line-height:1.95}
+
+/* ═══════ SECTION EYEBROW (reused across body sections) ═══════ */
+.section-eyebrow{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:4.5px;color:var(--gold);text-transform:uppercase;text-align:center;margin-bottom:36px;display:flex;align-items:center;justify-content:center;gap:16px}
+.section-eyebrow::before,.section-eyebrow::after{content:'';width:32px;height:1px;background:var(--gold);opacity:.55}
+body.ar .section-eyebrow{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:13px}
+
+/* ═══════ CREDENTIALS BLOCK (vertical list, spec-row rhythm) ═══════ */
+.creds-block{max-width:820px;margin:30px auto 100px}
+.creds-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.cred-row{display:grid;grid-template-columns:64px 1fr;gap:28px;padding:24px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.cred-num{font-family:var(--display);font-size:19px;font-style:italic;color:var(--gold);letter-spacing:2px;text-align:center;line-height:1.2}
+.cred-body{display:flex;flex-direction:column;gap:6px}
+.cred-title{font-family:var(--display);font-size:19px;color:var(--ink);line-height:1.4;font-weight:400;letter-spacing:.2px}
+body.ar .cred-title{font-family:var(--ar-display);font-weight:700;font-size:18px;line-height:1.6;letter-spacing:0}
+.cred-title em{font-style:italic;color:var(--gold-high)}
+.cred-meta{font-family:var(--ui);font-size:10.5px;color:var(--gold-deep);letter-spacing:2.5px;text-transform:uppercase;font-weight:500}
+body.ar .cred-meta{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:12.5px;color:var(--gold-high)}
+.cred-footer{margin-top:34px;text-align:center;font-family:var(--ui);font-size:11px;color:var(--ink-45);letter-spacing:1.5px;line-height:1.85}
+body.ar .cred-footer{font-family:var(--ar-ui);letter-spacing:0;font-size:12.5px;line-height:2}
+
+/* ═══════ PRACTICE BLOCK (single paragraph) ═══════ */
+.practice-block{max-width:780px;margin:0 auto 100px}
+.practice-text{font-family:var(--ui);font-size:15.5px;color:var(--ink-65);line-height:1.9;font-weight:300;text-align:left}
+body.ar .practice-text{font-family:var(--ar-ui);font-size:15.5px;line-height:2.05;font-weight:400;text-align:right}
+
+/* ═══════ WHY TWIX BLOCK (italic editorial weight) ═══════ */
+.why-block{max-width:780px;margin:0 auto 100px}
+.why-text{font-family:var(--display);font-style:italic;font-size:22px;color:var(--ink);line-height:1.65;font-weight:400;letter-spacing:-0.2px;text-align:left}
+body.ar .why-text{font-family:var(--ar-display);font-style:normal;font-weight:400;font-size:19px;line-height:1.95;text-align:right;letter-spacing:0}
+.why-text em{font-style:italic;color:var(--gold-high)}
+body.ar .why-text em{font-style:italic;color:var(--gold-high)}
+
+/* ═══════ RETURN CTA ═══════ */
+.return-cta{padding:100px 0 80px;text-align:center;border-top:1px solid var(--line)}
+.return-cta .eyebrow{font-family:var(--ui);font-size:11px;font-weight:500;letter-spacing:4.5px;color:var(--gold);text-transform:uppercase;margin-bottom:22px;display:inline-flex;align-items:center;gap:16px}
+.return-cta .eyebrow::before,.return-cta .eyebrow::after{content:'';width:32px;height:1px;background:var(--gold);opacity:.55}
+body.ar .return-cta .eyebrow{font-family:var(--ar-ui);letter-spacing:1px;text-transform:none;font-size:13px}
+.return-cta h2{font-family:var(--display);font-size:clamp(28px,3.6vw,40px);font-weight:300;color:var(--ink);letter-spacing:-0.4px;line-height:1.18;margin-bottom:14px;max-width:720px;margin-left:auto;margin-right:auto}
+body.ar .return-cta h2{font-family:var(--ar-display);font-weight:400;letter-spacing:0;line-height:1.35}
+.return-cta h2 em{font-style:italic;color:var(--gold)}
+.return-cta p{font-family:var(--display);font-size:17px;font-style:italic;color:var(--ink-55);max-width:520px;margin:0 auto 32px;line-height:1.6;font-weight:400}
+body.ar .return-cta p{font-family:var(--ar-ui);font-style:normal;font-size:14.5px;line-height:1.9}
+.btn-gold{display:inline-block;background:var(--gold);color:var(--parchment);font-family:var(--ui);font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:18px 36px;text-decoration:none;transition:all .3s;border:none}
+body.ar .btn-gold{font-family:var(--ar-ui);letter-spacing:0;text-transform:none;font-size:14px}
+.btn-gold:hover{background:var(--gold-deep);color:var(--ink)}
+
+/* ═══════ FOOTER ═══════ */
+footer{background:#0A0705;color:var(--ink-65);padding:80px 0 36px;border-top:1px solid var(--gold-line);position:relative}
+footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:80px;height:1px;background:var(--gold)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:32px}
+.footer-brand{display:flex;flex-direction:column;gap:8px}
+.f-twix{font-family:var(--display);font-size:26px;font-weight:300;letter-spacing:9px;margin-right:-9px;color:var(--ink);line-height:1}
+.f-tag{font-family:var(--display);font-size:10px;letter-spacing:4px;color:var(--gold)}
+.f-acronym{font-family:var(--display);font-style:italic;font-size:11px;color:var(--ink-65);letter-spacing:2.5px;text-transform:uppercase}
+.f-acronym em{color:var(--gold-high);font-style:italic;font-weight:500}
+body.ar .f-acronym{font-family:var(--ar-ui);font-style:normal;letter-spacing:0;text-transform:none;font-size:12px}
+.footer-meta{font-family:var(--ui);font-size:11px;color:var(--ink-45);letter-spacing:1px;text-align:right}
+body.ar .footer-meta{font-family:var(--ar-ui);letter-spacing:0;font-size:12px}
+
+/* ═══════ REVEAL ═══════ */
+.rv{opacity:0;transform:translateY(32px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.vis{opacity:1;transform:translateY(0)}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:820px){
+  .container{padding:0 20px}
+  .founder-header{padding:120px 0 50px}
+  .creds-block,.practice-block,.why-block{margin-bottom:70px}
+  .cred-row{grid-template-columns:42px 1fr;gap:18px}
+  .cred-title{font-size:17px}
+  .why-text{font-size:19px}
+  .nav-link{display:none}
+  .nav-right{gap:14px}
+  .footer-inner{flex-direction:column;text-align:center}
+  .footer-meta{text-align:center}
+}
+</style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '985409237789459');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=985409237789459&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+  <div class="container">
+    <a href="/" class="logo">
+      <span class="logo-word">TWIX</span>
+      <span class="logo-dot">·</span>
+      <span class="logo-tag">DIGITAL GATEWAY</span>
+    </a>
+    <div class="nav-right">
+      <a href="/" class="nav-link"><span data-lang="en">Home</span><span data-lang="ar">الرئيسية</span></a>
+      <a href="/catalog.html" class="nav-link"><span data-lang="en">Catalog</span><span data-lang="ar">الكتالوج</span></a>
+      <a href="/health-tool.html" class="nav-link"><span data-lang="en">Health Tools</span><span data-lang="ar">أدوات صحية</span></a>
+      <a href="/#contact" class="nav-link"><span data-lang="en">Contact</span><span data-lang="ar">تواصل</span></a>
+      <a href="/the-mark.html" class="nav-link"><span data-lang="en">The Mark</span><span data-lang="ar">الشعار</span></a>
+      <button class="lang-btn" onclick="toggleLang()"><span>العربية</span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════ HEADER ═══════ -->
+<header class="founder-header">
+  <div class="container">
+    <div class="eyebrow"><span data-lang="en">The Founder</span><span data-lang="ar">المؤسس</span></div>
+    <h1><span data-lang="en">Dr. Adel Almalki</span><span data-lang="ar">د. عادل المالكي</span></h1>
+    <p class="dek"><span data-lang="en">A practising physician who got tired of watching good care fall through the cracks — and started building.</span><span data-lang="ar">طبيبٌ ممارس تعب من رؤية الرعاية الجيدة تضيع بين التفاصيل — فبدأ يبني.</span></p>
+  </div>
+</header>
+
+<!-- ═══════ CREDENTIALS ═══════ -->
+<section class="container">
+  <div class="creds-block rv">
+    <div class="section-eyebrow"><span data-lang="en">Credentials</span><span data-lang="ar">المؤهلات</span></div>
+    <div class="creds-list">
+      <div class="cred-row">
+        <div class="cred-num">I</div>
+        <div class="cred-body">
+          <div class="cred-title"><span data-lang="en">Saudi Board Family Medicine Consultant</span><span data-lang="ar">استشاري طب الأسرة — البورد السعودي</span></div>
+          <div class="cred-meta"><span data-lang="en">SCFHS · 2015</span><span data-lang="ar">الهيئة السعودية للتخصصات الصحية · 2015</span></div>
+        </div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-num">II</div>
+        <div class="cred-body">
+          <div class="cred-title"><span data-lang="en">Arab Board of Family Medicine</span><span data-lang="ar">البورد العربي في طب الأسرة</span></div>
+          <div class="cred-meta"><span data-lang="en">2016</span><span data-lang="ar">2016</span></div>
+        </div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-num">III</div>
+        <div class="cred-body">
+          <div class="cred-title"><span data-lang="en">Saudi Fellowship in Diabetes</span><span data-lang="ar">الزمالة السعودية في السكري</span></div>
+          <div class="cred-meta"><span data-lang="en">SCFHS · 2021</span><span data-lang="ar">الهيئة السعودية للتخصصات الصحية · 2021</span></div>
+        </div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-num">IV</div>
+        <div class="cred-body">
+          <div class="cred-title"><span data-lang="en">MBBS — Faculty of Medicine, King Abdulaziz University, Jeddah</span><span data-lang="ar">بكالوريوس الطب والجراحة — كلية الطب، جامعة الملك عبدالعزيز، جدة</span></div>
+          <div class="cred-meta"><span data-lang="en">2008</span><span data-lang="ar">2008</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cred-footer">
+      <span data-lang="en">SCFHS Reg. 10RM0344603 · Languages: Arabic, English</span><span data-lang="ar">تسجيل الهيئة السعودية للتخصصات الصحية: 10RM0344603 · اللغات: العربية، الإنجليزية</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ PRACTICE ═══════ -->
+<section class="container">
+  <div class="practice-block rv">
+    <div class="section-eyebrow"><span data-lang="en">Practice</span><span data-lang="ar">الممارسة الطبية</span></div>
+    <p class="practice-text"><span data-lang="en">Over 15 years of clinical practice and more than 50,000 patient encounters across the Ministry of Health, Royal Clinics, and leading private hospital groups in Saudi Arabia. Subspecialty focus on adult diabetes — Type 1, Type 2, gestational — and obesity medicine, including advanced pharmacotherapy with GLP-1 receptor agonists and dual agonists.</span><span data-lang="ar">أكثر من خمسة عشر عاماً من الممارسة السريرية وأكثر من خمسين ألف لقاء سريري مع المرضى عبر وزارة الصحة، والعيادات الملكية، ومجموعات المستشفيات الخاصة الرائدة في المملكة العربية السعودية. تخصصٌ دقيق في سكري البالغين — النوع الأول، والنوع الثاني، وسكري الحمل — وطبّ السمنة، بما في ذلك العلاج الدوائي المتقدّم بمنبهات مستقبلات GLP-1 والمنبهات المزدوجة.</span></p>
+  </div>
+</section>
+
+<!-- ═══════ WHY TWIX ═══════ -->
+<section class="container">
+  <div class="why-block rv">
+    <div class="section-eyebrow"><span data-lang="en">Why Twix</span><span data-lang="ar">لماذا Twix</span></div>
+    <p class="why-text"><span data-lang="en">Fifteen years inside clinics taught me where the work breaks. Not in the consultation room — in the spaces around it. The reminders that never go out. The follow-ups that quietly slip. The patients who don't return because nobody called. Twix exists to close those gaps with software clinics can actually use — built by someone who has sat on the other side of the desk.</span><span data-lang="ar">خمسة عشر عاماً داخل العيادات علّمتني أين ينكسر العمل. ليس في غرفة الاستشارة — بل في المساحات حولها. التذكيرات التي لا تُرسل أبداً. المتابعات التي تتسرّب بهدوء. المرضى الذين لا يعودون لأن أحداً لم يتّصل بهم. وُجدت Twix لتسدّ تلك الفجوات ببرمجيات يمكن للعيادات استخدامها فعلاً — مبنيّة على يد من جلس على الطرف الآخر من المكتب.</span></p>
+  </div>
+</section>
+
+<!-- ═══════ RETURN CTA ═══════ -->
+<section class="return-cta">
+  <div class="container">
+    <div class="eyebrow"><span data-lang="en">Now you've met him</span><span data-lang="ar">والآن قد تعرّفت عليه</span></div>
+    <h2><span data-lang="en">A clinic is built by hands <em>that have held both the chart and the keyboard.</em></span><span data-lang="ar">العيادة تُبنى بأيدٍ <em>أمسكت السجلَّ والمفاتيحَ معاً.</em></span></h2>
+    <p><span data-lang="en">You've met the founder. Now return to the house.</span><span data-lang="ar">تعرّفت على المؤسس. والآن عد إلى البيت.</span></p>
+    <a href="/" class="btn-gold"><span data-lang="en">Return to the house</span><span data-lang="ar">العودة إلى البيت</span></a>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="f-twix">TWIX</div>
+        <div class="f-tag">DIGITAL GATEWAY</div>
+        <div class="f-acronym" data-lang="en"><em>T</em>ailored · <em>W</em>ellness · <em>I</em>ntelligent · e<em>X</em>perience</div>
+        <div class="f-acronym" data-lang="ar" style="display:none">عافية مفصّلة · تجربة ذكية</div>
+      </div>
+      <div class="footer-meta">
+        <div>© 2026 Twix Digital Gateway Ltd</div>
+        <div><span data-lang="en">Innovation City · Ras Al Khaimah · UAE</span><span data-lang="ar">مدينة الابتكار · رأس الخيمة · الإمارات</span></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════ LANG TOGGLE ═══════ */
+let lang='en';
+function toggleLang(){
+  lang=lang==='en'?'ar':'en';
+  document.body.classList.toggle('ar',lang==='ar');
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.documentElement.lang=lang;
+  document.querySelector('.lang-btn span').textContent=lang==='en'?'العربية':'English';
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.style.display=el.getAttribute('data-lang')===lang?'':'none';
+  });
+}
+document.querySelectorAll('[data-lang="ar"]').forEach(el=>el.style.display='none');
+
+/* ═══════ NAV SCROLL ═══════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+/* ═══════ SCROLL REVEAL ═══════ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});
+},{threshold:.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
