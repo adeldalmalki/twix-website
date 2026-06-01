@@ -116,4 +116,26 @@ The original April rejection was caused by submitting Saudi freelancer documents
 
 ---
 
-*Last updated: end of session — founder page launched (commit `5b84274`). Next: Meta Commerce Manager upload (Step 10).*
+## Verification Mode — Homepage Slimming (Session 9)
+
+Nav reduced from 8 → 3 links: Catalog · Founder · Contact.
+Hidden from nav (commented, files preserved): Product, Health, Health Tools, Shefa360, The Mark.
+
+Homepage sections hidden (commented, source preserved):
+- Inside Shefa360 (3 cards)
+- Coming Soon — Shefa360 promo block
+- The Atelier (5 service cards)
+- The Invitation CTA
+- The House Principle quote block
+- Duplicate institutional logo strip (kept one)
+- 0/0/0 counter strip (until JS counter verified)
+
+Hero, Method, Physician's Desk, Who We Are, Contact all trimmed by ~50% in body copy.
+
+Footer broken anchor links repaired. Legal block added on every page footer. Business meta tags added on every page <head>.
+
+These are temporary verification-mode changes. Restore after Meta Business Verification approval.
+
+---
+
+*Last updated: end of session — homepage slimmed for Meta verification. Next: Meta Commerce Manager upload (Step 10).*
