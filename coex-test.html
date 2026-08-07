@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Coexistence Embedded Signup — TEST (not for production)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,'Segoe UI',Roboto,sans-serif; background:#14100A; color:#F5F1E8; line-height:1.6; padding:32px 20px; max-width:820px; margin:0 auto; }
+  h1 { font-size:20px; font-weight:600; margin-bottom:6px; }
+  .warn { background:#3a2410; border:1px solid #A88A4A; color:#E8C75A; padding:12px 16px; border-radius:6px; font-size:13px; margin:16px 0 28px; }
+  .cfg { background:#1B1710; border:1px solid rgba(245,241,232,0.14); border-radius:8px; padding:20px; margin-bottom:24px; }
+  .cfg-row { display:flex; gap:12px; align-items:center; font-size:13px; margin-bottom:8px; font-family:monospace; }
+  .cfg-row:last-child { margin-bottom:0; }
+  .k { color:#A88A4A; min-width:130px; }
+  .v { color:#F5F1E8; word-break:break-all; }
+  .bad { color:#E8A37B; }
+  .ok { color:#8FBF8F; }
+  button { background:#D4AF37; color:#14100A; border:none; padding:14px 28px; font-size:15px; font-weight:600; border-radius:6px; cursor:pointer; transition:background .2s; }
+  button:hover { background:#B8962C; }
+  button:disabled { background:#4a4438; color:#9a9484; cursor:not-allowed; }
+  .out { background:#0A0705; border:1px solid rgba(245,241,232,0.14); border-radius:8px; padding:20px; margin-top:24px; }
+  .out h2 { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#A88A4A; margin-bottom:14px; }
+  .field { margin-bottom:14px; }
+  .field-label { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#9a9484; margin-bottom:4px; }
+  .field-val { font-family:monospace; font-size:13px; color:#E8C75A; word-break:break-all; background:#14100A; padding:8px 10px; border-radius:4px; min-height:34px; }
+  pre { font-family:monospace; font-size:11px; color:#9a9484; white-space:pre-wrap; word-break:break-all; background:#14100A; padding:12px; border-radius:4px; max-height:280px; overflow:auto; }
+  .note { font-size:12px; color:#9a9484; margin-top:20px; }
+  code { background:#1B1710; padding:1px 5px; border-radius:3px; color:#E8C75A; }
+</style>
+</head>
+<body>
+
+<h1>WhatsApp Coexistence — Embedded Signup TEST</h1>
+<div class="warn">
+  ⚠ Throwaway diagnostic page. Not linked from the site. Frontend-only — no backend token exchange, nothing stored, nothing sent anywhere. The values shown below appear on this screen only. The token <code>code</code> is short-lived and useless without the server-side app secret; still, don't paste it anywhere public.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PASTE YOUR TWO VALUES HERE. Both are non-secret.
+     APP_ID   — Meta App dashboard → Settings → Basic (public value).
+     CONFIG_ID — WhatsApp → Embedded Signup configuration you created.
+     ════════════════════════════════════════════════════════════════ -->
+<script>
+  const APP_ID    = "1590405235381761";
+  const CONFIG_ID = "1380548757544440";
+
+  // ── Version-sensitive knobs — verify against current Meta docs ──
+  // Graph/SDK version. Bump to match your app.
+  const GRAPH_VERSION = "v23.0";
+  // Coexistence knob. Best-known value that surfaces the "connect an existing
+  // WhatsApp Business App" path at call time. If your Embedded Signup config_id
+  // already encodes coexistence, set this to "" instead.
+  const FEATURE_TYPE = "whatsapp_business_app_onboarding";
+</script>
+
+<div class="cfg">
+  <div class="cfg-row"><span class="k">APP_ID</span><span class="v" id="cfg-app"></span></div>
+  <div class="cfg-row"><span class="k">CONFIG_ID</span><span class="v" id="cfg-cfg"></span></div>
+  <div class="cfg-row"><span class="k">GRAPH_VERSION</span><span class="v" id="cfg-ver"></span></div>
+  <div class="cfg-row"><span class="k">FEATURE_TYPE</span><span class="v" id="cfg-feat"></span></div>
+  <div class="cfg-row"><span class="k">SDK status</span><span class="v" id="cfg-sdk">loading…</span></div>
+</div>
+
+<button id="connect" disabled>Connect WhatsApp</button>
+
+<div class="out">
+  <h2>Returned assets</h2>
+  <div class="field">
+    <div class="field-label">Token code (exchangeable)</div>
+    <div class="field-val" id="r-code">—</div>
+  </div>
+  <div class="field">
+    <div class="field-label">waba_id</div>
+    <div class="field-val" id="r-waba">—</div>
+  </div>
+  <div class="field">
+    <div class="field-label">phone_number_id</div>
+    <div class="field-val" id="r-phone">—</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Event log</div>
+    <pre id="r-log">Waiting…</pre>
+  </div>
+</div>
+
+<div class="note">
+  Interpreting the result for Coexistence: if the flow never offers "connect an existing WhatsApp Business app", or the number is greyed out / errors as not eligible, or the returned <code>waba_id</code> is a brand-new one rather than your existing app's WABA — then your WABA is excluded from Coexistence (typical when the WABA was created via the developer app), and you'd need a fresh number that has only ever lived on the WhatsApp Business App.
+</div>
+
+<script>
+  // ── Reflect config into the page + guard against unfilled placeholders ──
+  const $ = (id) => document.getElementById(id);
+  $("cfg-app").textContent  = APP_ID;
+  $("cfg-cfg").textContent  = CONFIG_ID;
+  $("cfg-ver").textContent  = GRAPH_VERSION;
+  $("cfg-feat").textContent = FEATURE_TYPE || '(empty — coexistence via config_id)';
+
+  const log = (msg) => {
+    const el = $("r-log");
+    const stamp = new Date().toISOString().substr(11, 8);
+    el.textContent = `[${stamp}] ${msg}\n` + (el.textContent === 'Waiting…' ? '' : el.textContent);
+  };
+
+  const placeholdersFilled =
+    APP_ID && !APP_ID.startsWith("PASTE_") &&
+    CONFIG_ID && !CONFIG_ID.startsWith("PASTE_");
+
+  if (!placeholdersFilled) {
+    $("cfg-sdk").innerHTML = '<span class="bad">APP_ID / CONFIG_ID not set — edit the constants at the top of this file.</span>';
+    log("Fill APP_ID and CONFIG_ID in the source, then reload.");
+  }
+
+  // ── Capture the Embedded Signup session-info postMessage ──
+  // Meta posts phone_number_id + waba_id here when the flow finishes.
+  window.addEventListener('message', (event) => {
+    if (!/^https:\/\/(www\.)?facebook\.com$/.test(event.origin)) return;
+    let data;
+    try { data = JSON.parse(event.data); } catch (e) { return; }
+    if (data.type !== 'WA_EMBEDDED_SIGNUP') return;
+
+    log('WA_EMBEDDED_SIGNUP event: ' + JSON.stringify(data));
+    if (data.event === 'FINISH' || data.event === 'FINISH_ONLY_WABA') {
+      $("r-waba").textContent  = (data.data && data.data.waba_id) || '(not returned)';
+      $("r-phone").textContent = (data.data && data.data.phone_number_id) || '(not returned)';
+      $("r-waba").className  = 'field-val ok';
+      $("r-phone").className = 'field-val ok';
+    } else if (data.event === 'CANCEL') {
+      log('User cancelled at step: ' + (data.data && data.data.current_step));
+    } else if (data.event === 'ERROR') {
+      log('ERROR from flow: ' + JSON.stringify(data.data));
+    }
+  });
+
+  // ── FB.login callback: returns the exchangeable token code ──
+  const fbLoginCallback = (response) => {
+    log('FB.login response: ' + JSON.stringify(response));
+    if (response.authResponse && response.authResponse.code) {
+      $("r-code").textContent = response.authResponse.code;
+      $("r-code").className = 'field-val ok';
+      log('Token code captured. (Exchange happens server-side later — not done here.)');
+    } else {
+      log('No token code returned (flow not completed or was cancelled).');
+    }
+  };
+
+  const launch = () => {
+    if (typeof FB === 'undefined') { log('FB SDK not loaded yet.'); return; }
+    log('Launching Embedded Signup…');
+    FB.login(fbLoginCallback, {
+      config_id: CONFIG_ID,
+      response_type: 'code',
+      override_default_response_type: true,
+      extras: {
+        setup: {},
+        featureType: FEATURE_TYPE,
+        sessionInfoVersion: '3'
+      }
+    });
+  };
+
+  $("connect").addEventListener('click', launch);
+
+  // ── Load + init the Facebook JS SDK ──
+  window.fbAsyncInit = function () {
+    FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: true, version: GRAPH_VERSION });
+    $("cfg-sdk").innerHTML = '<span class="ok">SDK loaded (' + GRAPH_VERSION + ')</span>';
+    if (placeholdersFilled) { $("connect").disabled = false; log('Ready. Click "Connect WhatsApp".'); }
+  };
+  (function (d, s, id) {
+    var js, fjs = d.getElementsByTagName(s)[0];
+    if (d.getElementById(id)) return;
+    js = d.createElement(s); js.id = id;
+    js.src = "https://connect.facebook.net/en_US/sdk.js";
+    fjs.parentNode.insertBefore(js, fjs);
+  }(document, 'script', 'facebook-jssdk'));
+</script>
+
+</body>
+</html>
