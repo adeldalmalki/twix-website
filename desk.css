@@ -1,0 +1,51 @@
+/* Desk — private file area. System fonts only (nothing loads from outside this site). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #14100A; }
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+  color: #F5F1E8; line-height: 1.6;
+  max-width: 920px; margin: 0 auto; padding: 48px 20px 64px;
+}
+h1 { font-size: 22px; font-weight: 600; letter-spacing: 1px; }
+.noscript { color: #E8A37B; }
+
+#view-login { max-width: 360px; margin: 10vh auto 0; }
+#view-login h1 { margin-bottom: 28px; }
+form label { display: block; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: rgba(245,241,232,0.62); margin: 16px 0 6px; }
+input[type="password"], input[type="text"] {
+  width: 100%; padding: 12px 14px; font-size: 16px;
+  background: #0A0705; color: #F5F1E8;
+  border: 1px solid rgba(245,241,232,0.22); border-radius: 4px;
+}
+input:focus { outline: none; border-color: #D4AF37; }
+#code { letter-spacing: 6px; font-variant-numeric: tabular-nums; }
+
+button {
+  background: #D4AF37; color: #14100A; border: none; border-radius: 4px;
+  padding: 11px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+button:hover { background: #E8C75A; }
+button:disabled { background: #4a4438; color: #9a9484; cursor: not-allowed; }
+#login-btn { width: 100%; margin-top: 24px; padding: 13px; }
+button.link { background: none; color: #E8C75A; padding: 0; font-weight: 500; text-decoration: underline; }
+button.link:hover { color: #D4AF37; }
+button.link:disabled { background: none; color: #9a9484; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid rgba(245,241,232,0.12); }
+#signout { background: transparent; color: #F5F1E8; border: 1px solid rgba(245,241,232,0.35); }
+#signout:hover { border-color: #D4AF37; color: #D4AF37; }
+
+.hint { font-size: 13px; color: rgba(245,241,232,0.55); margin-top: 10px; }
+.msg { font-size: 13px; color: #E8C75A; margin-top: 10px; min-height: 1.6em; }
+
+.upload { margin: 28px 0; padding: 20px; background: #1B1710; border: 1px solid rgba(245,241,232,0.12); border-radius: 6px; }
+.upload input[type="file"] { color: rgba(245,241,232,0.82); font-size: 14px; margin-right: 12px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: start; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(245,241,232,0.55); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid rgba(245,241,232,0.18); }
+td { padding: 10px; border-bottom: 1px solid rgba(245,241,232,0.08); vertical-align: top; }
+td:first-child { word-break: break-word; }
+
+@media (max-width: 640px) {
+  th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; }
+}

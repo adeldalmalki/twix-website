@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'">
+<title>Desk</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/desk.css">
+<script src="/desk.js" defer></script>
+</head>
+<body>
+<noscript><p class="noscript">This page needs JavaScript.</p></noscript>
+<main>
+  <section id="view-login" hidden>
+    <h1>Desk</h1>
+    <form id="login-form" autocomplete="off" novalidate>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="off" spellcheck="false" required>
+      <label for="code">Authenticator code</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" spellcheck="false" required>
+      <button id="login-btn" type="submit">Sign in</button>
+      <p id="login-msg" class="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="view-files" hidden>
+    <header class="bar">
+      <h1>Desk</h1>
+      <button id="signout" type="button">Sign out</button>
+    </header>
+    <p class="hint">Templates only — no patient data. Signs out automatically after 15 minutes without activity.</p>
+
+    <div class="upload">
+      <input id="file" type="file" accept=".xlsx,.docx,.pdf,.txt">
+      <button id="upload-btn" type="button">Upload</button>
+      <p class="hint">.xlsx, .docx, .pdf, .txt · up to 4 MB</p>
+      <p id="upload-msg" class="msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
+      <tbody id="files-body"></tbody>
+    </table>
+    <p id="empty" class="hint" hidden>No files yet.</p>
+    <p id="files-msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+</main>
+</body>
+</html>
