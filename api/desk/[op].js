@@ -6,6 +6,7 @@
 //   GET  /api/desk/session                      -> 200 if signed in (refreshes idle timer)
 //   GET  /api/desk/files                        -> list of stored files
 //   POST /api/desk/upload    raw file body, X-Desk-Filename header
+//                            (.xls .xlsx .xlsm .csv .docx .pdf .txt, max 4 MB)
 //   GET  /api/desk/download?f=<pathname>        -> streams the file as an attachment
 //   POST /api/desk/delete    { f: <pathname> }  -> removes the file from storage
 //
@@ -35,15 +36,24 @@ const FAIL_DELAY_MS = 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_FAILS = 5;
 
+// Accepted extensions and the MIME type each file is stored and served with.
+// The browser's own reported type is not trusted (Windows reports .csv as
+// application/vnd.ms-excel, for example); contentProblem() checks the bytes instead.
 const TYPES = {
+  xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+  csv: 'text/csv',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pdf: 'application/pdf',
   txt: 'text/plain; charset=utf-8',
 };
 
 // desk/<id>.<base64url original name>.<ext> — ASCII-only pathnames.
-const PATH_RE = /^desk\/([0-9a-z]{6,12}-[0-9a-z]{8})\.([A-Za-z0-9_-]{1,700})\.(xlsx|docx|pdf|txt)$/;
+const PATH_RE = /^desk\/([0-9a-z]{6,12}-[0-9a-z]{8})\.([A-Za-z0-9_-]{1,700})\.(xls|xlsx|xlsm|csv|docx|pdf|txt)$/;
+const ALLOWED_TEXT = 'Only .xls, .xlsx, .xlsm, .csv, .docx, .pdf and .txt files are allowed.';
+const CFB_MAGIC = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]); // Excel 97-2003 container
+const XLS_STREAMS = [Buffer.from('Workbook', 'utf16le'), Buffer.from('Book', 'utf16le')];
 
 const BASE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -287,7 +297,7 @@ async function upload(request, cookies) {
   const name = cleanName(rawName);
   const ext = extOf(name);
   if (!name || !TYPES[ext]) {
-    return json(415, { error: 'Only .xlsx, .docx, .pdf and .txt files are allowed.' }, cookies);
+    return json(415, { error: ALLOWED_TEXT }, cookies);
   }
 
   const body = await request.arrayBuffer();
@@ -337,20 +347,44 @@ function contentProblem(ext, buf) {
   if (ext === 'pdf') {
     return buf.subarray(0, 1024).includes('%PDF-') ? null : 'This is not a valid PDF file.';
   }
-  if (ext === 'xlsx' || ext === 'docx') {
+  if (ext === 'xlsx' || ext === 'xlsm' || ext === 'docx') {
     const isZip = buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
-    const marker = ext === 'xlsx' ? 'xl/workbook' : 'word/document';
+    const marker = ext === 'docx' ? 'word/document' : 'xl/workbook';
     if (!isZip || !buf.includes('[Content_Types].xml') || !buf.includes(marker)) return `This is not a valid .${ext} file.`;
-    if (buf.includes('vbaProject.bin')) return 'Files containing macros are not allowed.';
+    if (ext !== 'xlsm' && buf.includes('vbaProject.bin')) {
+      return ext === 'xlsx' ? 'This workbook contains macros. Upload it as .xlsm.' : 'Files containing macros are not allowed.';
+    }
     return null;
   }
-  if (ext === 'txt') {
-    const utf16 = buf.length >= 2 && ((buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff));
-    if (utf16) return null;
+  if (ext === 'xls') {
+    // A real Excel 97-2003 file: the OLE container with a Workbook (or older Book) stream.
+    // That rules out other OLE files renamed .xls (Word .doc, installers).
+    if (buf.subarray(0, 8).equals(CFB_MAGIC)) {
+      return XLS_STREAMS.some((s) => buf.includes(s)) ? null : 'This is not a valid .xls file.';
+    }
+    // Many systems export "Excel" files that are really Excel-2003 XML or an HTML table
+    // named .xls; Excel opens them, so they are accepted too. Nothing else is.
+    if (!hasUtf16Bom(buf) && buf.includes(0)) return 'This is not a valid .xls file.';
+    const head = decodeText(buf.subarray(0, 262144));
+    return /urn:schemas-microsoft-com:office:(spreadsheet|excel)|<table[\s>]/i.test(head) ? null : 'This is not a valid .xls file.';
+  }
+  if (ext === 'txt' || ext === 'csv') {
+    if (hasUtf16Bom(buf)) return null;
     if (buf.includes(0)) return 'This does not look like a plain text file.';
+    if (ext === 'csv') return null; // Excel saves CSV in the PC's own code page (e.g. Windows-1256), not UTF-8
     try { new TextDecoder('utf-8', { fatal: true }).decode(buf); return null; } catch { return 'Text files must be saved as UTF-8.'; }
   }
   return 'File type not allowed.';
+}
+
+function hasUtf16Bom(buf) {
+  return buf.length >= 2 && ((buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff));
+}
+
+function decodeText(buf) {
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf.subarray(2));
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder('utf-16be').decode(buf.subarray(2));
+  return new TextDecoder('utf-8').decode(buf); // lenient: only searching for markers
 }
 
 function parsePathname(p) {

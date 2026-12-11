@@ -13,7 +13,8 @@
   const IDLE_MS = 15 * 60 * 1000;
   const PING_MS = 4 * 60 * 1000;
   const MAX_BYTES = 4_000_000;
-  const ALLOWED = ['xlsx', 'docx', 'pdf', 'txt'];
+  const ALLOWED = ['xls', 'xlsx', 'xlsm', 'csv', 'docx', 'pdf', 'txt'];
+  const ALLOWED_TEXT = 'Only .xls, .xlsx, .xlsm, .csv, .docx, .pdf and .txt files are allowed.';
 
   const $ = (id) => document.getElementById(id);
   let signedIn = false;
@@ -291,7 +292,7 @@
     const msg = $('upload-msg');
     if (!file) { msg.textContent = 'Choose a file first.'; return; }
     const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
-    if (!ALLOWED.includes(ext)) { msg.textContent = 'Only .xlsx, .docx, .pdf and .txt files are allowed.'; return; }
+    if (!ALLOWED.includes(ext)) { msg.textContent = ALLOWED_TEXT; return; }
     if (file.size === 0) { msg.textContent = 'The file is empty.'; return; }
     if (file.size > MAX_BYTES) { msg.textContent = 'File is larger than 4 MB.'; return; }
 
