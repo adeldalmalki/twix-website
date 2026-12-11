@@ -33,10 +33,12 @@
     </header>
     <p class="hint">Templates only — no patient data. A file is removed from the Desk once it is saved to your computer. Signs out automatically after 15 minutes without activity.</p>
 
-    <div class="upload">
-      <input id="file" type="file" accept=".xls,.xlsx,.xlsm,.csv,.docx,.pdf,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain">
-      <button id="upload-btn" type="button">Upload</button>
-      <p class="hint">.xls, .xlsx, .xlsm, .csv, .docx, .pdf, .txt · up to 4 MB</p>
+    <div class="upload" id="drop-zone">
+      <input id="file" type="file" multiple accept=".xls,.xlsx,.xlsm,.csv,.docx,.pdf,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain">
+      <button id="upload-btn" type="button" disabled>Upload</button>
+      <button id="clear-btn" type="button" class="secondary" hidden>Clear list</button>
+      <p class="hint">Choose several files or drop them here · up to 50 per batch · .xls, .xlsx, .xlsm, .csv, .docx, .pdf, .txt · up to 4 MB each</p>
+      <ul id="queue" class="queue"></ul>
       <p id="upload-msg" class="msg" role="status" aria-live="polite"></p>
     </div>
 

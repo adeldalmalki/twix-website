@@ -14,12 +14,14 @@
   const PING_MS = 4 * 60 * 1000;
   const MAX_BYTES = 4_000_000;
   const ALLOWED = ['xls', 'xlsx', 'xlsm', 'csv', 'docx', 'pdf', 'txt'];
-  const ALLOWED_TEXT = 'Only .xls, .xlsx, .xlsm, .csv, .docx, .pdf and .txt files are allowed.';
+  const MAX_BATCH = 50;
 
   const $ = (id) => document.getElementById(id);
   let signedIn = false;
   let lastActivity = 0;
   let lastPing = 0;
+  let queue = [];        // files waiting, uploading or finished: { file, key, state, note, pct }
+  let uploading = false;
 
   class SessionEnded extends Error {}
 
@@ -36,6 +38,9 @@
     $('code').value = '';
     $('upload-msg').textContent = '';
     $('files-msg').textContent = '';
+    queue = [];
+    $('drop-zone').classList.remove('dragging');
+    renderQueue();
   }
 
   function toLogin(message) {
@@ -286,37 +291,178 @@
     }
   }
 
-  $('upload-btn').addEventListener('click', async () => {
-    activity();
-    const file = $('file').files[0];
-    const msg = $('upload-msg');
-    if (!file) { msg.textContent = 'Choose a file first.'; return; }
+  // ── Upload: pick or drop several files, check them, then send one after another ──
+  function precheck(file) {
     const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
-    if (!ALLOWED.includes(ext)) { msg.textContent = ALLOWED_TEXT; return; }
-    if (file.size === 0) { msg.textContent = 'The file is empty.'; return; }
-    if (file.size > MAX_BYTES) { msg.textContent = 'File is larger than 4 MB.'; return; }
+    if (!ALLOWED.includes(ext)) return 'type not allowed (' + ALLOWED.map((e) => '.' + e).join(' ') + ')';
+    if (file.size === 0) return 'the file is empty';
+    if (file.size > MAX_BYTES) return 'larger than 4 MB';
+    return null;
+  }
 
-    $('upload-btn').disabled = true;
-    msg.textContent = 'Uploading…';
-    try {
-      const res = await api('upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/octet-stream', 'X-Desk-Filename': encodeURIComponent(file.name) },
-        body: file,
-      });
-      if (res.ok) {
-        msg.textContent = 'Uploaded.';
-        $('file').value = '';
-        await loadFiles();
-      } else {
-        const data = await res.json().catch(() => ({}));
-        msg.textContent = data.error || 'Upload failed.';
-      }
-    } catch (err) {
-      if (!(err instanceof SessionEnded)) msg.textContent = 'Upload failed. Try again.';
-    } finally {
-      $('upload-btn').disabled = false;
+  function addFiles(files, folders = 0) {
+    if (uploading || !signedIn) return;
+    activity();
+    let tooMany = 0;
+    for (const file of files) {
+      const key = file.name + '|' + file.size + '|' + file.lastModified;
+      if (queue.some((q) => q.key === key && (q.state === 'ready' || q.state === 'skipped'))) continue; // already listed
+      const problem = precheck(file);
+      if (!problem && queue.filter((q) => q.state === 'ready').length >= MAX_BATCH) { tooMany += 1; continue; }
+      queue.push({ file, key, state: problem ? 'skipped' : 'ready', note: problem || '', pct: 0 });
     }
+    $('file').value = '';
+    renderQueue();
+    const notes = [];
+    if (tooMany) notes.push(`${tooMany} not added: at most ${MAX_BATCH} files per batch.`);
+    if (folders) notes.push("Folders can't be uploaded; drop the files themselves.");
+    $('upload-msg').textContent = notes.join(' ');
+  }
+
+  function renderQueue() {
+    const list = $('queue');
+    list.replaceChildren();
+    for (const q of queue) {
+      const li = document.createElement('li');
+      li.className = 'q-' + q.state;
+      const name = document.createElement('span');
+      name.className = 'q-name';
+      name.dir = 'auto';
+      name.textContent = q.file.name;
+      const size = document.createElement('span');
+      size.className = 'q-size';
+      size.textContent = fmtSize(q.file.size);
+      const status = document.createElement('span');
+      status.className = 'q-status';
+      status.textContent = statusText(q);
+      li.append(name, size, status);
+      list.append(li);
+    }
+    const ready = queue.filter((q) => q.state === 'ready').length;
+    $('upload-btn').textContent = ready > 1 ? `Upload ${ready} files` : 'Upload';
+    $('upload-btn').disabled = uploading || ready === 0;
+    $('clear-btn').hidden = queue.length === 0;
+    $('clear-btn').disabled = uploading;
+    $('file').disabled = uploading;
+  }
+
+  function statusText(q) {
+    switch (q.state) {
+      case 'ready': return 'Ready';
+      case 'skipped': return 'Skipped: ' + q.note;
+      case 'uploading': return 'Uploading… ' + q.pct + '%';
+      case 'done': return 'Uploaded ✓';
+      case 'failed': return 'Failed: ' + q.note;
+      default: return '';
+    }
+  }
+
+  // XMLHttpRequest (not fetch) so each file can report upload progress.
+  function uploadOne(file, onProgress) {
+    return new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/desk/upload');
+      xhr.timeout = 300_000;
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      xhr.setRequestHeader('X-Desk-Filename', encodeURIComponent(file.name));
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+      xhr.onload = () => {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+        resolve({ status: xhr.status, error: data.error });
+      };
+      xhr.onerror = () => resolve({ status: 0 });
+      xhr.ontimeout = () => resolve({ status: 0 });
+      xhr.send(file);
+    });
+  }
+
+  async function uploadBatch() {
+    const items = queue.filter((q) => q.state === 'ready');
+    if (uploading || !items.length) return;
+    uploading = true;
+    let done = 0;
+    let failed = 0;
+    for (const [i, q] of items.entries()) {
+      if (!signedIn) break;
+      q.state = 'uploading';
+      q.pct = 0;
+      $('upload-msg').textContent = `Uploading ${i + 1} of ${items.length}…`;
+      renderQueue();
+      const r = await uploadOne(q.file, (pct) => { q.pct = pct; renderQueue(); });
+      activity(); // an upload in progress counts as activity
+      if (r.status === 401) {
+        uploading = false;
+        toLogin(`Your session ended during the upload: ${done} of ${items.length} files were uploaded. Sign in again to upload the rest.`);
+        return;
+      }
+      if (r.status === 201) {
+        q.state = 'done';
+        done += 1;
+      } else {
+        q.state = 'failed';
+        q.note = r.error || (r.status ? 'upload failed' : 'network error');
+        failed += 1;
+      }
+      renderQueue();
+    }
+    uploading = false;
+    if (!signedIn) return; // signed out mid-batch: the screen is already cleared
+    renderQueue();
+    $('upload-msg').textContent = `Uploaded ${done} of ${items.length} file${items.length === 1 ? '' : 's'}.`
+      + (failed ? ` ${failed} failed; see the list above.` : '');
+    if (done) await loadFiles();
+  }
+
+  $('file').addEventListener('change', () => addFiles([...$('file').files]));
+  $('upload-btn').addEventListener('click', () => { activity(); uploadBatch(); });
+  $('clear-btn').addEventListener('click', () => {
+    if (uploading) return;
+    queue = [];
+    $('upload-msg').textContent = '';
+    renderQueue();
+  });
+
+  // Drag and drop: the upload panel is the drop zone. Anywhere else, a dropped
+  // file is ignored instead of the browser opening it in place of the Desk.
+  const zone = $('drop-zone');
+  let dragDepth = 0;
+  const isFileDrag = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  window.addEventListener('dragover', (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = signedIn && !uploading && zone.contains(e.target) ? 'copy' : 'none';
+  });
+  window.addEventListener('drop', (e) => { if (isFileDrag(e)) e.preventDefault(); });
+  zone.addEventListener('dragenter', (e) => {
+    if (!isFileDrag(e) || !signedIn || uploading) return;
+    dragDepth += 1;
+    zone.classList.add('dragging');
+  });
+  zone.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) zone.classList.remove('dragging');
+  });
+  zone.addEventListener('drop', (e) => {
+    dragDepth = 0;
+    zone.classList.remove('dragging');
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    const files = [];
+    let folders = 0;
+    const items = e.dataTransfer.items ? [...e.dataTransfer.items] : [];
+    if (items.length) {
+      for (const item of items) {
+        if (item.kind !== 'file') continue;
+        const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+        if (entry && entry.isDirectory) { folders += 1; continue; }
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    } else {
+      files.push(...e.dataTransfer.files);
+    }
+    addFiles(files, folders);
   });
 
   function fmtSize(n) {

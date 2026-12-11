@@ -43,8 +43,22 @@ td.actions button + button { margin-inline-start: 18px; }
 .hint { font-size: 13px; color: rgba(245,241,232,0.55); margin-top: 10px; }
 .msg { font-size: 13px; color: #E8C75A; margin-top: 10px; min-height: 1.6em; }
 
-.upload { margin: 28px 0; padding: 20px; background: #1B1710; border: 1px solid rgba(245,241,232,0.12); border-radius: 6px; }
+.upload { margin: 28px 0; padding: 20px; background: #1B1710; border: 1px solid rgba(245,241,232,0.12); border-radius: 6px; transition: border-color .2s, background .2s; }
+.upload.dragging { border: 1px dashed #D4AF37; background: #221D14; }
 .upload input[type="file"] { color: rgba(245,241,232,0.82); font-size: 14px; margin-right: 12px; }
+button.secondary { background: transparent; color: #F5F1E8; border: 1px solid rgba(245,241,232,0.35); margin-inline-start: 8px; }
+button.secondary:hover { background: transparent; border-color: #D4AF37; color: #D4AF37; }
+
+.queue { list-style: none; margin-top: 14px; max-height: 340px; overflow-y: auto; }
+.queue:empty { display: none; }
+.queue li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, auto); gap: 14px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(245,241,232,0.06); font-size: 13px; }
+.q-name { word-break: break-word; }
+.q-size { color: rgba(245,241,232,0.45); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.q-status { color: rgba(245,241,232,0.6); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.q-uploading .q-status { color: #E8C75A; }
+.q-done .q-status { color: #8FBF8F; }
+.q-failed .q-status, .q-skipped .q-status { color: #E8A37B; white-space: normal; max-width: 22em; }
+.q-skipped .q-name, .q-skipped .q-size { opacity: .6; }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: start; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(245,241,232,0.55); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid rgba(245,241,232,0.18); }
