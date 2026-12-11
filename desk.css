@@ -30,6 +30,11 @@ button:disabled { background: #4a4438; color: #9a9484; cursor: not-allowed; }
 button.link { background: none; color: #E8C75A; padding: 0; font-weight: 500; text-decoration: underline; }
 button.link:hover { color: #D4AF37; }
 button.link:disabled { background: none; color: #9a9484; }
+button.link.danger { color: #E8A37B; }
+button.link.danger:hover { color: #F0B896; }
+button.link.armed, button.link.armed:hover { background: #E8A37B; color: #14100A; text-decoration: none; padding: 2px 8px; border-radius: 3px; }
+td.actions { white-space: nowrap; }
+td.actions button + button { margin-inline-start: 18px; }
 
 .bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid rgba(245,241,232,0.12); }
 #signout { background: transparent; color: #F5F1E8; border: 1px solid rgba(245,241,232,0.35); }

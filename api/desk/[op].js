@@ -7,6 +7,10 @@
 //   GET  /api/desk/files                        -> list of stored files
 //   POST /api/desk/upload    raw file body, X-Desk-Filename header
 //   GET  /api/desk/download?f=<pathname>        -> streams the file as an attachment
+//   POST /api/desk/delete    { f: <pathname> }  -> removes the file from storage
+//
+// The page deletes a file itself once the browser confirms it was saved to disk;
+// the server cannot know that, so it only offers the delete call.
 //
 // Sign-in = password (scrypt hash) + 6-digit authenticator code (RFC 6238 TOTP).
 // Session = HMAC-signed __Host- cookie: 15 min idle, 8 h absolute maximum.
@@ -16,7 +20,7 @@
 // environment, and the Blob store authenticates through Vercel OIDC.
 // If any secret is missing or malformed, every route answers 503 (fail closed).
 
-import { put, list, get } from '@vercel/blob';
+import { put, list, get, del } from '@vercel/blob';
 import { scrypt as scryptCb, randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
@@ -94,6 +98,10 @@ async function route(request) {
       if (method !== 'GET') return notAllowed('GET');
       if (request.headers.get('sec-fetch-site') === 'cross-site') return json(403, { error: 'Forbidden.' });
       return withSession(request, cfg, nowSec, (_s, cookies) => download(url, cookies));
+    case 'delete':
+      if (method !== 'POST') return notAllowed('POST');
+      if (!sameOrigin(request)) return json(403, { error: 'Forbidden.' });
+      return withSession(request, cfg, nowSec, (_s, cookies) => remove(request, cookies));
     default:
       return json(404, { error: 'Not found.' });
   }
@@ -301,7 +309,9 @@ async function download(url, cookies) {
   const parsed = parsePathname(f);
   if (!parsed) return json(400, { error: 'Bad file reference.' }, cookies);
 
-  const result = await get(f, { access: 'private' });
+  // useCache: false reads from storage itself, so a deleted file can never be
+  // served from Vercel's cache (which may keep it for up to a minute).
+  const result = await get(f, { access: 'private', useCache: false });
   if (!result || result.statusCode !== 200 || !result.stream) return json(404, { error: 'File not found.' }, cookies);
 
   const headers = new Headers(BASE_HEADERS);
@@ -310,6 +320,15 @@ async function download(url, cookies) {
   if (result.blob && Number.isInteger(result.blob.size)) headers.set('Content-Length', String(result.blob.size));
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(result.stream, { status: 200, headers });
+}
+
+async function remove(request, cookies) {
+  let body = null;
+  try { body = await request.json(); } catch { body = null; }
+  const f = body && typeof body.f === 'string' ? body.f : '';
+  if (!parsePathname(f)) return json(400, { error: 'Bad file reference.' }, cookies);
+  await del(f); // succeeds quietly if the file is already gone
+  return json(200, { ok: true }, cookies);
 }
 
 // Checks the bytes, not just the name. OOXML files are ZIPs whose entry names

@@ -146,13 +146,14 @@
       const tr = document.createElement('tr');
       const name = cell(f.name);
       name.dir = 'auto';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'link';
-      btn.textContent = 'Download';
-      btn.addEventListener('click', () => downloadFile(f, btn));
+      const dl = actionButton('Download');
+      const rm = actionButton('Delete');
+      rm.classList.add('danger');
+      dl.addEventListener('click', () => downloadFile(f, [dl, rm]));
+      rm.addEventListener('click', () => deleteClick(f, rm, dl));
       const action = document.createElement('td');
-      action.append(btn);
+      action.className = 'actions';
+      action.append(dl, rm);
       tr.append(name, cell(String(f.ext).toUpperCase()), cell(fmtSize(f.size)), cell(fmtDate(f.uploadedAt)), action);
       body.append(tr);
     }
@@ -164,26 +165,123 @@
     return td;
   }
 
-  async function downloadFile(f, btn) {
+  function actionButton(label) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link';
+    b.textContent = label;
+    return b;
+  }
+
+  // ── Download: the file is removed from the Desk only once it is known to be saved ──
+  async function downloadFile(f, buttons) {
     activity();
-    btn.disabled = true;
-    $('files-msg').textContent = '';
+    const msg = $('files-msg');
+    msg.textContent = '';
+    buttons.forEach((b) => { b.disabled = true; });
+
+    // Ask where to save first, while the click is still fresh. Where the browser
+    // supports this (Chrome, Edge), the page learns for certain that the file was saved.
+    let handle = null;
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        handle = await window.showSaveFilePicker({ suggestedName: f.name });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          msg.textContent = 'Download cancelled. The file is still on the Desk.';
+          buttons.forEach((b) => { b.disabled = false; });
+          return;
+        }
+        handle = null; // blocked by the browser or the PC's policy: ordinary download below
+      }
+    }
+
     try {
       const res = await api('download?f=' + encodeURIComponent(f.f));
-      if (!res.ok) { $('files-msg').textContent = 'Download failed.'; return; }
+      if (!res.ok) { msg.textContent = 'Download failed. The file is still on the Desk.'; return; }
       const blob = await res.blob();
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = href;
-      a.download = f.name;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      if (blob.size !== f.size) { msg.textContent = 'The download was incomplete. The file is still on the Desk.'; return; }
+
+      if (handle) {
+        const out = await handle.createWritable();
+        try {
+          await out.write(blob);
+          await out.close(); // resolves only once the file is written to disk
+        } catch (err) {
+          try { await out.abort(); } catch { /* already closed */ }
+          throw err;
+        }
+        await deleteFile(f, buttons, 'Saved to your computer and removed from the Desk.');
+        return;
+      }
+
+      // An ordinary download gives the page no proof that it was saved, so the file stays.
+      saveWithLink(blob, f.name);
+      msg.textContent = "Downloaded. This browser can't confirm the file was saved, so it is still on the Desk. Check it, then use Delete.";
     } catch (err) {
-      if (!(err instanceof SessionEnded)) $('files-msg').textContent = 'Download failed.';
+      if (!(err instanceof SessionEnded)) msg.textContent = 'Saving failed. The file is still on the Desk.';
     } finally {
-      btn.disabled = false;
+      buttons.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  function saveWithLink(blob, name) {
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  }
+
+  // ── Delete: first click arms the button, a second click within 5 s deletes ──
+  function deleteClick(f, rm, dl) {
+    activity();
+    if (rm.dataset.armed !== '1') {
+      rm.dataset.armed = '1';
+      rm.textContent = 'Confirm delete';
+      rm.classList.add('armed');
+      rm.disarmTimer = setTimeout(() => disarm(rm), 5000);
+      return;
+    }
+    disarm(rm);
+    deleteFile(f, [dl, rm], 'Deleted from the Desk.');
+  }
+
+  function disarm(rm) {
+    clearTimeout(rm.disarmTimer);
+    rm.dataset.armed = '';
+    rm.textContent = 'Delete';
+    rm.classList.remove('armed');
+  }
+
+  async function deleteFile(f, buttons, okMessage) {
+    const msg = $('files-msg');
+    buttons.forEach((b) => { b.disabled = true; });
+    try {
+      const res = await api('delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ f: f.f }),
+      });
+      if (res.ok) {
+        msg.textContent = okMessage;
+        await loadFiles();
+        return;
+      }
+      msg.textContent = okMessage.startsWith('Saved')
+        ? 'Saved to your computer, but it could not be removed from the Desk. Use Delete.'
+        : 'Could not delete the file. Try again.';
+    } catch (err) {
+      if (!(err instanceof SessionEnded)) {
+        msg.textContent = okMessage.startsWith('Saved')
+          ? 'Saved to your computer, but it could not be removed from the Desk. Use Delete.'
+          : 'Could not delete the file. Try again.';
+      }
+    } finally {
+      buttons.forEach((b) => { b.disabled = false; });
     }
   }
 
