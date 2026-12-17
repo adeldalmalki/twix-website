@@ -6,7 +6,9 @@
 //   GET  /api/desk/session                      -> 200 if signed in (refreshes idle timer)
 //   GET  /api/desk/files                        -> list of stored files
 //   POST /api/desk/upload    raw file body, X-Desk-Filename header
-//                            (.xls .xlsx .xlsm .csv .docx .pdf .txt, max 4 MB)
+//                            (.xls .xlsx .xlsm .csv .docx .pdf .txt, max 4 MB;
+//                            photos .jpg .jpeg .png .webp .heic, max 10 MB: above
+//                            4 MB they come in parts, see uploadPart())
 //   GET  /api/desk/download?f=<pathname>        -> streams the file as an attachment
 //   POST /api/desk/delete    { f: <pathname> }  -> removes the file from storage
 //
@@ -31,7 +33,9 @@ const COOKIE = '__Host-desk';
 const IDLE_SECONDS = 15 * 60;
 const MAX_SESSION_SECONDS = 8 * 60 * 60;
 const MAX_UPLOAD_BYTES = 4_000_000; // Vercel caps function request bodies at 4.5 MB
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const PREFIX = 'desk/';
+const PART_PREFIX = 'desk-parts/'; // not under PREFIX: a part is never listed, served or deletable as a file
 const FAIL_DELAY_MS = 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_FAILS = 5;
@@ -47,13 +51,22 @@ const TYPES = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pdf: 'application/pdf',
   txt: 'text/plain; charset=utf-8',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
 };
+const isPhoto = (ext) => TYPES[ext].startsWith('image/');
 
 // desk/<id>.<base64url original name>.<ext> — ASCII-only pathnames.
-const PATH_RE = /^desk\/([0-9a-z]{6,12}-[0-9a-z]{8})\.([A-Za-z0-9_-]{1,700})\.(xls|xlsx|xlsm|csv|docx|pdf|txt)$/;
-const ALLOWED_TEXT = 'Only .xls, .xlsx, .xlsm, .csv, .docx, .pdf and .txt files are allowed.';
+const PATH_RE = /^desk\/([0-9a-z]{6,12}-[0-9a-z]{8})\.([A-Za-z0-9_-]{1,700})\.(xls|xlsx|xlsm|csv|docx|pdf|txt|jpg|jpeg|png|webp|heic)$/;
+const ID_RE = /^[0-9a-z]{6,12}-[0-9a-z]{8}$/;
+const ALLOWED_TEXT = 'Only .xls, .xlsx, .xlsm, .csv, .docx, .pdf, .txt, .jpg, .jpeg, .png, .webp and .heic files are allowed.';
 const CFB_MAGIC = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]); // Excel 97-2003 container
 const XLS_STREAMS = [Buffer.from('Workbook', 'utf16le'), Buffer.from('Book', 'utf16le')];
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const HEIC_BRANDS = ['heic', 'heix', 'heim', 'heis']; // still images coded with HEVC
 
 const BASE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -305,13 +318,67 @@ async function upload(request, cookies) {
   if (buf.length === 0) return json(400, { error: 'The file is empty.' }, cookies);
   if (buf.length > MAX_UPLOAD_BYTES) return json(413, { error: 'File is larger than 4 MB.' }, cookies);
 
-  const problem = contentProblem(ext, buf);
+  if (request.headers.has('x-desk-part')) return uploadPart(request, name, ext, body, cookies);
+  return storeFile(name, ext, body, cookies);
+}
+
+// Every upload ends here, whole or joined from parts: check the bytes, then store the file.
+async function storeFile(name, ext, body, cookies) {
+  const problem = contentProblem(ext, Buffer.from(body));
   if (problem) return json(415, { error: problem }, cookies);
 
-  const id = Date.now().toString(36) + '-' + randomId(8);
-  const pathname = `${PREFIX}${id}.${Buffer.from(name, 'utf8').toString('base64url')}.${ext}`;
+  const pathname = `${PREFIX}${newId()}.${Buffer.from(name, 'utf8').toString('base64url')}.${ext}`;
   await put(pathname, body, { access: 'private', contentType: TYPES[ext], addRandomSuffix: false });
-  return json(201, { ok: true, file: { f: pathname, name, ext, size: buf.length } }, cookies);
+  return json(201, { ok: true, file: { f: pathname, name, ext, size: body.byteLength } }, cookies);
+}
+
+// A photo over MAX_UPLOAD_BYTES comes as 2 or 3 requests, each small enough for Vercel:
+//   X-Desk-Size    size of the whole photo
+//   X-Desk-Part    1, 2, 3 (every part but the last is exactly MAX_UPLOAD_BYTES long)
+//   X-Desk-Upload  the id answered to part 1, sent with the parts after it
+// Earlier parts wait in the private store; the last one joins them, and the whole photo
+// then goes through storeFile() like any other file. Only photos may use this.
+async function uploadPart(request, name, ext, body, cookies) {
+  if (!isPhoto(ext)) return json(413, { error: 'File is larger than 4 MB.' }, cookies);
+  const size = Number(request.headers.get('x-desk-size'));
+  const part = Number(request.headers.get('x-desk-part'));
+  if (size > MAX_PHOTO_BYTES) return json(413, { error: 'Photo is larger than 10 MB.' }, cookies);
+
+  const parts = Math.ceil(size / MAX_UPLOAD_BYTES);
+  const expected = part < parts ? MAX_UPLOAD_BYTES : size - (parts - 1) * MAX_UPLOAD_BYTES;
+  const id = part === 1 ? newId() : request.headers.get('x-desk-upload') || '';
+  const incomplete = () => json(400, { error: 'The photo did not arrive complete. Try again.' }, cookies);
+  if (!Number.isInteger(size) || !Number.isInteger(part) || parts < 2 || part < 1 || part > parts
+    || body.byteLength !== expected || !ID_RE.test(id)) return incomplete();
+
+  if (part < parts) {
+    // The signature is in the first bytes, so anything that is not a photo is refused before it is stored.
+    const problem = part === 1 ? contentProblem(ext, Buffer.from(body)) : null;
+    if (problem) return json(415, { error: problem }, cookies);
+    // ttlDays: if the upload is abandoned, storage deletes the part by itself.
+    await put(partPath(id, part), body, { access: 'private', contentType: 'application/octet-stream', addRandomSuffix: false, ttlDays: 1 });
+    return json(202, { ok: true, upload: id }, cookies);
+  }
+
+  const paths = [];
+  for (let n = 1; n < parts; n++) paths.push(partPath(id, n));
+  const earlier = await Promise.all(paths.map(readPart));
+  if (earlier.some((p) => !p || p.byteLength !== MAX_UPLOAD_BYTES)) return incomplete();
+
+  const photo = new Uint8Array(size);
+  [...earlier, body].forEach((p, i) => photo.set(new Uint8Array(p), i * MAX_UPLOAD_BYTES));
+  await del(paths).catch(() => {}); // no longer needed; ttlDays clears them if this fails
+  return storeFile(name, ext, photo.buffer, cookies);
+}
+
+function partPath(id, n) {
+  return `${PART_PREFIX}${id}.${n}`;
+}
+
+async function readPart(pathname) {
+  const result = await get(pathname, { access: 'private', useCache: false });
+  if (!result || result.statusCode !== 200 || !result.stream) return null;
+  return new Response(result.stream).arrayBuffer();
 }
 
 async function download(url, cookies) {
@@ -374,7 +441,31 @@ function contentProblem(ext, buf) {
     if (ext === 'csv') return null; // Excel saves CSV in the PC's own code page (e.g. Windows-1256), not UTF-8
     try { new TextDecoder('utf-8', { fatal: true }).decode(buf); return null; } catch { return 'Text files must be saved as UTF-8.'; }
   }
+  if (isPhoto(ext)) {
+    const actual = photoType(buf);
+    if (actual === TYPES[ext]) return null;
+    if (!actual) return `This is not a valid .${ext} photo.`;
+    const real = actual === 'image/jpeg' ? 'jpg' : actual.slice('image/'.length);
+    return `This is really a .${real} photo. Rename it to .${real} and try again.`;
+  }
   return 'File type not allowed.';
+}
+
+// The MIME type of a photo according to its bytes, whatever the file is called.
+function photoType(buf) {
+  const ascii = (from, to) => buf.toString('latin1', from, to);
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.subarray(0, 8).equals(PNG_MAGIC) && ascii(12, 16) === 'IHDR') return 'image/png';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 15) === 'WEBPVP8') return 'image/webp';
+  // HEIC, AVIF, MP4 and MOV all open with an "ftyp" box; the brands listed in it tell them
+  // apart: one at byte 8, a version number at byte 12, then more brands to the end of the box.
+  if (ascii(4, 8) === 'ftyp') {
+    const end = Math.min(buf.readUInt32BE(0), 256);
+    for (let i = 8; i + 4 <= end; i += 4) {
+      if (i !== 12 && HEIC_BRANDS.includes(ascii(i, i + 4))) return 'image/heic';
+    }
+  }
+  return null;
 }
 
 function hasUtf16Bom(buf) {
@@ -458,6 +549,10 @@ function safeEqual(a, b) {
   const x = Buffer.from(String(a));
   const y = Buffer.from(String(b));
   return x.length === y.length && timingSafeEqual(x, y);
+}
+
+function newId() {
+  return Date.now().toString(36) + '-' + randomId(8);
 }
 
 function randomId(len) {

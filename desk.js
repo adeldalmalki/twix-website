@@ -12,8 +12,10 @@
 
   const IDLE_MS = 15 * 60 * 1000;
   const PING_MS = 4 * 60 * 1000;
-  const MAX_BYTES = 4_000_000;
-  const ALLOWED = ['xls', 'xlsx', 'xlsm', 'csv', 'docx', 'pdf', 'txt'];
+  const MAX_BYTES = 4_000_000; // also the most the server takes in one request
+  const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+  const PHOTOS = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
+  const ALLOWED = ['xls', 'xlsx', 'xlsm', 'csv', 'docx', 'pdf', 'txt', ...PHOTOS];
   const MAX_BATCH = 50;
 
   const $ = (id) => document.getElementById(id);
@@ -296,6 +298,7 @@
     const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
     if (!ALLOWED.includes(ext)) return 'type not allowed (' + ALLOWED.map((e) => '.' + e).join(' ') + ')';
     if (file.size === 0) return 'the file is empty';
+    if (PHOTOS.includes(ext)) return file.size > MAX_PHOTO_BYTES ? 'larger than 10 MB' : null;
     if (file.size > MAX_BYTES) return 'larger than 4 MB';
     return null;
   }
@@ -357,23 +360,42 @@
     }
   }
 
+  // One request per file, except that a photo over MAX_BYTES goes up in parts
+  // (Vercel refuses requests over 4.5 MB) and the server joins them.
+  async function uploadOne(file, onProgress) {
+    const headers = { 'X-Desk-Filename': encodeURIComponent(file.name) };
+    const progress = (sent) => onProgress(Math.round((sent / file.size) * 100));
+    if (file.size <= MAX_BYTES) return send(file, headers, progress);
+
+    headers['X-Desk-Size'] = String(file.size);
+    let result;
+    for (let start = 0, part = 1; start < file.size; start += MAX_BYTES, part += 1) {
+      headers['X-Desk-Part'] = String(part);
+      result = await send(file.slice(start, start + MAX_BYTES), headers, (sent) => progress(start + sent));
+      if (result.status !== 202 || !signedIn) break; // 202 = part received, send the next one
+      activity();
+      headers['X-Desk-Upload'] = result.upload;
+    }
+    return result;
+  }
+
   // XMLHttpRequest (not fetch) so each file can report upload progress.
-  function uploadOne(file, onProgress) {
+  function send(body, headers, onSent) {
     return new Promise((resolve) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/desk/upload');
       xhr.timeout = 300_000;
       xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-      xhr.setRequestHeader('X-Desk-Filename', encodeURIComponent(file.name));
-      xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+      for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable) onSent(e.loaded); };
       xhr.onload = () => {
         let data = {};
         try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
-        resolve({ status: xhr.status, error: data.error });
+        resolve({ status: xhr.status, error: data.error, upload: data.upload });
       };
       xhr.onerror = () => resolve({ status: 0 });
       xhr.ontimeout = () => resolve({ status: 0 });
-      xhr.send(file);
+      xhr.send(body);
     });
   }
 
